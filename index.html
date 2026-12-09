@@ -1,245 +1,296 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Theus System - Steam Keys</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        darkBg: '#0b0e14',
-                        cardBg: '#131821',
-                        cardBorder: '#1f293d',
-                        neonPurple: '#8b5cf6',
-                        neonGreen: '#10b981',
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- FontAwesome para Ícones -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        /* Esconder barra de rolagem dos carrosséis mas manter o movimento */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theus Systems — Sistemas digitais para Discord e FiveM</title>
+<meta name="description" content="Bot de Ticket Theus Systems, Painel de Gestão de Facção FiveM e Sistema de Logs e Segurança. Compre pelo site ou abra um ticket no Discord.">
+<meta name="theme-color" content="#0b5cff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b16'/%3E%3Cpath d='M14 18h36v9H38v23h-12V27H14z' fill='%232f7bff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
 </head>
-<body class="bg-darkBg text-white font-sans antialiased pb-24">
+<body>
+<a class="skip-link" href="#catalogo">Ir para o catálogo</a>
+<div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
 
-    <!-- Header / Topbar -->
-    <header class="sticky top-0 z-40 bg-darkBg/90 backdrop-blur-md border-b border-gray-800 px-4 py-3 flex items-center justify-between">
-        <div class="flex items-center space-x-3">
-            <button onclick="toggleMenu()" class="text-xl text-gray-300 focus:outline-none"><i class="fa-solid fa-bars"></i></button>
-            <span class="font-black text-lg tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-neonPurple">THEUS SYSTEM</span>
-        </div>
-        <div class="flex items-center space-x-3">
-            <div class="relative">
-                <input type="text" placeholder="Buscar key..." class="bg-cardBg text-xs text-gray-200 px-3 py-1.5 rounded-full border border-gray-700 focus:outline-none focus:border-neonPurple w-28 sm:w-40">
-                <i class="fa-solid fa-search absolute right-3 top-2 text-gray-400 text-[10px]"></i>
-            </div>
-            <a href="#" class="relative text-gray-200 text-lg bg-cardBg p-2 rounded-full border border-gray-800">
-                <i class="fa-solid fa-cart-shopping"></i>
-                <span class="absolute -top-1 -right-1 bg-neonPurple text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
-            </a>
-        </div>
-    </header>
+<header class="site-header" id="topo">
+  <a class="brand" href="#topo" aria-label="Theus Systems — início">
+    <span class="brand-mark" aria-hidden="true">T</span>
+    <span class="brand-text">THEUS<em>SYSTEMS</em></span>
+  </a>
+  <nav class="main-nav" aria-label="Navegação principal">
+    <a href="#catalogo">Catálogo</a>
+    <a href="#vantagens">Vantagens</a>
+    <a href="#como-funciona">Como funciona</a>
+    <a href="#faq">Dúvidas</a>
+  </nav>
+  <div class="header-actions">
+    <a class="btn btn-ghost btn-small hide-mobile" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Discord</a>
+    <button class="cart-button" id="open-cart" type="button" aria-label="Abrir carrinho">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 12.2a1.8 1.8 0 0 0 1.8 1.4h8.9a1.8 1.8 0 0 0 1.8-1.4L21.5 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>
+      <span class="cart-count" id="cart-count">0</span>
+    </button>
+    <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Abrir menu"><span></span><span></span><span></span></button>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Menu móvel" hidden>
+    <a href="#catalogo">Catálogo</a><a href="#vantagens">Vantagens</a><a href="#como-funciona">Como funciona</a><a href="#faq">Dúvidas</a>
+    <a href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Comprar pelo Discord</a>
+  </nav>
+</header>
 
-    <!-- Menu Lateral (Drawer) -->
-    <div id="sideMenu" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden transition-opacity">
-        <div class="absolute left-0 top-0 bottom-0 w-72 bg-darkBg border-r border-gray-800 p-5 flex flex-col justify-between">
-            <div>
-                <div class="flex justify-between items-center mb-6">
-                    <span class="font-bold text-base text-neonPurple">CATEGORIAS</span>
-                    <button onclick="toggleMenu()" class="text-gray-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-                <nav class="space-y-3 text-sm">
-                    <a href="#" class="block py-2.5 px-3 rounded-xl bg-cardBg border border-gray-800 hover:border-neonPurple transition flex items-center justify-between"><span>🔥 Mais Vendidos</span> <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i></a>
-                    <a href="#" class="block py-2.5 px-3 rounded-xl bg-cardBg border border-gray-800 hover:border-neonPurple transition flex items-center justify-between"><span>🎮 Steam Keys AAA</span> <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i></a>
-                    <a href="#" class="block py-2.5 px-3 rounded-xl bg-cardBg border border-gray-800 hover:border-neonPurple transition flex items-center justify-between"><span>🎁 Caixas Misteriosas</span> <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i></a>
-                    <a href="#" class="block py-2.5 px-3 rounded-xl bg-cardBg border border-gray-800 hover:border-neonPurple transition flex items-center justify-between"><span>⚡ Promoções Relâmpago</span> <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i></a>
-                </nav>
-            </div>
-            <div class="text-center text-xs text-gray-500 border-t border-gray-800 pt-4">
-                Theus System &copy; 2026
-            </div>
-        </div>
+<main>
+  <!-- HERO -->
+  <section class="hero section-shell">
+    <div class="hero-copy reveal is-visible">
+      <p class="eyebrow"><span class="pulse-dot"></span> Loja oficial Theus Systems</p>
+      <h1>Sistemas que organizam seu servidor <span class="gradient-text">sem complicação.</span></h1>
+      <p class="hero-lead">Bot de tickets para Discord, gestão para facções FiveM e logs de segurança — compre direto pelo site ou, se preferir, abra um ticket no nosso Discord.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-large" href="#catalogo">Ver produtos
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-dark btn-large" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Comprar por ticket</a>
+      </div>
+      <ul class="hero-points">
+        <li>Licença mensal por servidor</li>
+        <li>Ativação após confirmação do pagamento</li>
+        <li>Alternativa de compra pelo Discord</li>
+      </ul>
     </div>
 
-    <!-- Conteúdo Principal -->
-    <main class="px-4 mt-4 space-y-6">
+    <div class="hero-visual reveal is-visible" aria-label="Destaques da loja">
+      <div class="coverflow" id="coverflow" aria-roledescription="carrossel" aria-label="Produtos em destaque">
+        <div class="coverflow-stage" id="coverflow-stage"></div>
+        <div class="coverflow-controls">
+          <button type="button" id="cover-prev" aria-label="Produto anterior">‹</button>
+          <div class="coverflow-dots" id="coverflow-dots" role="tablist" aria-label="Escolher destaque"></div>
+          <button type="button" id="cover-next" aria-label="Próximo produto">›</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <!-- Banners Principais (Estilo Japa Store Grid) -->
-        <section class="grid grid-cols-1 gap-3">
-            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-purple-900/60 to-indigo-900/60 border border-gray-800 p-5 flex flex-col justify-between h-36 shadow-xl">
-                <span class="absolute top-3 right-3 bg-neonPurple text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Lançamento</span>
-                <div>
-                    <span class="text-[10px] text-neonGreen font-extrabold uppercase">Chave Original Steam</span>
-                    <h2 class="text-xl font-black mt-0.5 leading-tight">Jogos AAA com até 70% OFF</h2>
-                </div>
-                <button class="bg-white text-darkBg font-extrabold py-1.5 px-3 rounded-xl w-max text-xs shadow-md hover:bg-gray-200 transition">
-                    COMPRE JÁ
-                </button>
-            </div>
-        </section>
+  <!-- OFERTA -->
+  <section class="offer-strip section-shell reveal" aria-label="Oferta em destaque">
+    <div class="offer-card">
+      <div>
+        <p class="offer-kicker">Destaque da loja</p>
+        <h2>Bot de Ticket Theus Systems</h2>
+        <p>Atendimento organizado no seu Discord, com licença vinculada ao seu servidor.</p>
+      </div>
+      <div class="offer-price">
+        <span>a partir de</span>
+        <strong data-offer-price>R$ 12,90<small>/mês</small></strong>
+      </div>
+      <div class="offer-actions">
+        <button class="btn btn-primary" type="button" data-add-to-cart="bot-ticket-theus-systems">Adicionar ao carrinho</button>
+        <a class="btn btn-ghost" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Pedir por ticket</a>
+      </div>
+    </div>
+  </section>
 
-        <!-- Seção 1: Mais Vendidos (Carrossel Horizontal Deslizante) -->
-        <section>
-            <div class="flex justify-between items-center mb-3">
-                <h3 class="font-bold text-sm flex items-center gap-2">
-                    <i class="fa-solid fa-fire text-orange-500"></i> Mais Vendidos
-                </h3>
-                <span class="text-[10px] text-gray-400">Arraste para o lado &rarr;</span>
-            </div>
+  <!-- CATÁLOGO -->
+  <section class="section-shell catalog-section" id="catalogo">
+    <div class="section-head reveal">
+      <p class="eyebrow">Catálogo</p>
+      <h2>Escolha o sistema ideal para o seu projeto</h2>
+      <p>Produtos com preço podem ser comprados pelo site. Itens sob consulta são negociados por ticket no Discord, de acordo com a necessidade do seu servidor.</p>
+    </div>
 
-            <!-- Lista Horizontal -->
-            <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-                <!-- Card 1 -->
-                <div class="min-w-[140px] max-w-[140px] bg-cardBg border border-cardBorder rounded-2xl p-2.5 flex flex-col justify-between shadow-lg">
-                    <div>
-                        <div class="bg-gray-800 h-36 rounded-xl mb-2.5 overflow-hidden relative flex items-center justify-center text-gray-500">
-                            <i class="fa-brands fa-steam text-3xl opacity-30"></i>
-                            <span class="absolute top-2 left-2 bg-red-600 text-[9px] px-1.5 py-0.5 rounded font-black">-60%</span>
-                        </div>
-                        <h4 class="font-bold text-xs line-clamp-1">Cyber Game Key</h4>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Steam Global</p>
-                    </div>
-                    <div class="mt-3 flex items-center justify-between">
-                        <div>
-                            <span class="text-[9px] text-gray-500 line-through">R$ 150,00</span>
-                            <p class="text-xs font-black text-neonGreen">R$ 59,99</p>
-                        </div>
-                        <button class="bg-darkBg border border-neonPurple text-neonPurple hover:bg-neonPurple hover:text-white p-1.5 rounded-xl transition text-xs">
-                            <i class="fa-solid fa-cart-plus"></i>
-                        </button>
-                    </div>
-                </div>
+    <div class="catalog-tools reveal">
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="sr-only">Buscar produto</span>
+        <input id="catalog-search" type="search" placeholder="Buscar produto…" autocomplete="off">
+      </label>
+      <div class="filter-chips" id="filter-chips" role="group" aria-label="Filtrar por categoria">
+        <button type="button" class="chip is-active" data-filter="todos">Todos</button>
+        <button type="button" class="chip" data-filter="bots">Bots Discord</button>
+        <button type="button" class="chip" data-filter="fivem">FiveM</button>
+        <button type="button" class="chip" data-filter="seguranca">Segurança</button>
+      </div>
+    </div>
 
-                <!-- Card 2 -->
-                <div class="min-w-[140px] max-w-[140px] bg-cardBg border border-cardBorder rounded-2xl p-2.5 flex flex-col justify-between shadow-lg">
-                    <div>
-                        <div class="bg-gray-800 h-36 rounded-xl mb-2.5 overflow-hidden relative flex items-center justify-center text-gray-500">
-                            <i class="fa-brands fa-steam text-3xl opacity-30"></i>
-                            <span class="absolute top-2 left-2 bg-red-600 text-[9px] px-1.5 py-0.5 rounded font-black">-50%</span>
-                        </div>
-                        <h4 class="font-bold text-xs line-clamp-1">Survival Open World</h4>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Steam Key</p>
-                    </div>
-                    <div class="mt-3 flex items-center justify-between">
-                        <div>
-                            <span class="text-[9px] text-gray-500 line-through">R$ 89,99</span>
-                            <p class="text-xs font-black text-neonGreen">R$ 29,99</p>
-                        </div>
-                        <button class="bg-darkBg border border-neonPurple text-neonPurple hover:bg-neonPurple hover:text-white p-1.5 rounded-xl transition text-xs">
-                            <i class="fa-solid fa-cart-plus"></i>
-                        </button>
-                    </div>
-                </div>
+    <p class="catalog-status" id="catalog-status" role="status" aria-live="polite"></p>
+    <div class="product-grid" id="product-grid"></div>
+    <div class="empty-state" id="empty-state" hidden>
+      <h3>Nenhum produto encontrado</h3>
+      <p>Tente outra busca ou limpe o filtro selecionado.</p>
+      <button class="btn btn-ghost" type="button" id="clear-filters">Limpar busca e filtros</button>
+    </div>
+  </section>
 
-                <!-- Card 3 -->
-                <div class="min-w-[140px] max-w-[140px] bg-cardBg border border-cardBorder rounded-2xl p-2.5 flex flex-col justify-between shadow-lg">
-                    <div>
-                        <div class="bg-gray-800 h-36 rounded-xl mb-2.5 overflow-hidden relative flex items-center justify-center text-gray-500">
-                            <i class="fa-brands fa-steam text-3xl opacity-30"></i>
-                            <span class="absolute top-2 left-2 bg-purple-600 text-[9px] px-1.5 py-0.5 rounded font-black">TOP</span>
-                        </div>
-                        <h4 class="font-bold text-xs line-clamp-1">Simulator Tactical</h4>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Steam Key</p>
-                    </div>
-                    <div class="mt-3 flex items-center justify-between">
-                        <div>
-                            <span class="text-[9px] text-gray-500 line-through">R$ 49,99</span>
-                            <p class="text-xs font-black text-neonGreen">R$ 14,99</p>
-                        </div>
-                        <button class="bg-darkBg border border-neonPurple text-neonPurple hover:bg-neonPurple hover:text-white p-1.5 rounded-xl transition text-xs">
-                            <i class="fa-solid fa-cart-plus"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
+  <!-- VANTAGENS / BENTO -->
+  <section class="section-shell" id="vantagens">
+    <div class="section-head reveal">
+      <p class="eyebrow">Por que a Theus Systems</p>
+      <h2>Pensado para quem administra servidor</h2>
+      <p>Compra simples, licença clara e um canal direto para falar com a loja quando precisar.</p>
+    </div>
+    <div class="bento-grid">
+      <article class="bento-card bento-wide reveal">
+        <span class="icon-badge"><svg class="animated-icon icon-shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path class="icon-check" d="m9 12 2 2 4-4"/></svg></span>
+        <h3>Licença vinculada ao seu servidor</h3>
+        <p>No checkout você informa seu ID de usuário e o ID do servidor (guild) do Discord. Assim, a licença mensal fica associada ao servidor certo, sem troca de mensagens desnecessárias.</p>
+      </article>
+      <article class="bento-card reveal">
+        <span class="icon-badge"><svg class="animated-icon icon-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg></span>
+        <h3>Ativação após a confirmação</h3>
+        <p>O produto é ativado depois que o pagamento é confirmado — sem promessa de liberação antes da hora.</p>
+      </article>
+      <article class="bento-card reveal">
+        <span class="icon-badge"><svg class="animated-icon icon-ticket" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path class="icon-dash" d="M14 6v2M14 11v2M14 16v2"/></svg></span>
+        <h3>Compra pelo site ou por ticket</h3>
+        <p>Prefere conversar antes? Abra um ticket no Discord. Prefere agilidade? Finalize pelo carrinho do site.</p>
+      </article>
+      <article class="bento-card reveal">
+        <span class="icon-badge"><svg class="animated-icon icon-logs" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path class="icon-line l1" d="M9 8h6"/><path class="icon-line l2" d="M9 12h6"/><path class="icon-line l3" d="M9 16h4"/></svg></span>
+        <h3>Organização e registro</h3>
+        <p>Tickets, logs e gestão em um só lugar ajudam sua equipe a acompanhar atendimentos e ações do servidor.</p>
+      </article>
+      <article class="bento-card bento-wide reveal">
+        <span class="icon-badge"><svg class="animated-icon icon-gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>
+        <h3>Configuração por servidor</h3>
+        <p>Cada servidor tem sua própria licença e configuração, para o sistema acompanhar o jeito que a sua comunidade funciona.</p>
+      </article>
+    </div>
+  </section>
 
-        <!-- Seção 2: Caixas Misteriosas (Carrossel Horizontal) -->
-        <section>
-            <div class="flex justify-between items-center mb-3">
-                <h3 class="font-bold text-sm flex items-center gap-2">
-                    <i class="fa-solid fa-box-open text-purple-400"></i> Teste sua Sorte! (Caixas)
-                </h3>
-            </div>
+  <!-- COMO FUNCIONA (sticky empilhado) -->
+  <section class="section-shell" id="como-funciona">
+    <div class="section-head reveal">
+      <p class="eyebrow">Como funciona</p>
+      <h2>Da escolha à ativação, em quatro passos</h2>
+    </div>
+    <div class="stack-wrap">
+      <article class="stack-card reveal" style="--stack-i:0">
+        <span class="stack-number">01</span>
+        <div><h3>Escolha o produto</h3><p>Veja os detalhes no catálogo. Produtos com preço vão para o carrinho; itens sob consulta são tratados por ticket no Discord.</p></div>
+      </article>
+      <article class="stack-card reveal" style="--stack-i:1">
+        <span class="stack-number">02</span>
+        <div><h3>Informe seus dados de licença</h3><p>No checkout, preencha nome, e-mail, seu ID de usuário do Discord e o ID do servidor (guild) que receberá a licença.</p></div>
+      </article>
+      <article class="stack-card reveal" style="--stack-i:2">
+        <span class="stack-number">03</span>
+        <div><h3>Pague pelo site ou por ticket</h3><p>Finalize pelo pagamento online do site ou, se preferir, abra um ticket no Discord e conclua a compra por lá.</p></div>
+      </article>
+      <article class="stack-card reveal" style="--stack-i:3">
+        <span class="stack-number">04</span>
+        <div><h3>Ativação após a confirmação</h3><p>Com o pagamento confirmado, a licença mensal é ativada para o servidor informado. Guarde o número do pedido para acompanhar o status.</p></div>
+      </article>
+    </div>
 
-            <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-                <!-- Card Box 1 -->
-                <div class="min-w-[140px] max-w-[140px] bg-cardBg border border-cardBorder rounded-2xl p-2.5 flex flex-col justify-between shadow-lg">
-                    <div>
-                        <div class="bg-gradient-to-br from-purple-900/40 to-blue-900/40 h-36 rounded-xl mb-2.5 overflow-hidden relative flex items-center justify-center text-purple-400">
-                            <i class="fa-solid fa-gift text-3xl"></i>
-                            <span class="absolute top-2 left-2 bg-neonGreen text-darkBg text-[9px] px-1.5 py-0.5 rounded font-black">100% Sorte</span>
-                        </div>
-                        <h4 class="font-bold text-xs line-clamp-1">Caixa Misteriosa Steam</h4>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Qualquer Jogo</p>
-                    </div>
-                    <div class="mt-3 flex items-center justify-between">
-                        <div>
-                            <span class="text-[9px] text-gray-500 line-through">R$ 10,00</span>
-                            <p class="text-xs font-black text-neonGreen">R$ 3,99</p>
-                        </div>
-                        <button class="bg-darkBg border border-neonPurple text-neonPurple hover:bg-neonPurple hover:text-white p-1.5 rounded-xl transition text-xs">
-                            <i class="fa-solid fa-cart-plus"></i>
-                        </button>
-                    </div>
-                </div>
+    <div class="ways-grid reveal">
+      <article class="way-card way-site">
+        <h3>Comprar pelo site</h3>
+        <ul><li>Escolha, adicione ao carrinho e pague online</li><li>Dados de licença informados no checkout</li><li>Status do pedido na página de retorno</li></ul>
+        <a class="btn btn-primary" href="#catalogo">Ir para o catálogo</a>
+      </article>
+      <article class="way-card">
+        <h3>Comprar pelo Discord</h3>
+        <ul><li>Abra um ticket e fale com a loja</li><li>Ideal para produtos sob consulta</li><li>Tire dúvidas antes de fechar</li></ul>
+        <a class="btn btn-dark" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Abrir o Discord</a>
+      </article>
+    </div>
+  </section>
 
-                <!-- Card Box 2 -->
-                <div class="min-w-[140px] max-w-[140px] bg-cardBg border border-cardBorder rounded-2xl p-2.5 flex flex-col justify-between shadow-lg">
-                    <div>
-                        <div class="bg-gradient-to-br from-purple-900/40 to-blue-900/40 h-36 rounded-xl mb-2.5 overflow-hidden relative flex items-center justify-center text-purple-400">
-                            <i class="fa-solid fa-gem text-3xl"></i>
-                            <span class="absolute top-2 left-2 bg-yellow-500 text-darkBg text-[9px] px-1.5 py-0.5 rounded font-black">AAA Garantido</span>
-                        </div>
-                        <h4 class="font-bold text-xs line-clamp-1">Caixa Premium Keys</h4>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Jogos Famosos</p>
-                    </div>
-                    <div class="mt-3 flex items-center justify-between">
-                        <div>
-                            <span class="text-[9px] text-gray-500 line-through">R$ 35,00</span>
-                            <p class="text-xs font-black text-neonGreen">R$ 12,99</p>
-                        </div>
-                        <button class="bg-darkBg border border-neonPurple text-neonPurple hover:bg-neonPurple hover:text-white p-1.5 rounded-xl transition text-xs">
-                            <i class="fa-solid fa-cart-plus"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
+  <!-- FAQ -->
+  <section class="section-shell faq-section" id="faq">
+    <div class="section-head reveal">
+      <p class="eyebrow">Dúvidas frequentes</p>
+      <h2>Perguntas e respostas</h2>
+    </div>
+    <div class="faq-list reveal">
+      <details><summary>Como recebo o produto depois de pagar?</summary><p>A ativação acontece após a confirmação do pagamento, vinculada ao servidor (guild) informado no checkout. Guarde o número do pedido exibido no retorno do pagamento.</p></details>
+      <details><summary>Por que o checkout pede meu ID do Discord e o ID do servidor?</summary><p>Porque a licença é mensal e por servidor. Esses IDs garantem que o produto seja ativado para a pessoa e o servidor corretos.</p></details>
+      <details><summary>Posso comprar pelo Discord em vez do site?</summary><p>Sim. Abra um ticket no nosso Discord e conclua a compra por lá. Essa também é a forma de pedir os produtos sob consulta.</p></details>
+      <details><summary>O que significa “sob consulta”?</summary><p>Significa que o valor depende da necessidade do seu servidor. Abra um ticket no Discord, explique o que precisa e receba a proposta antes de fechar.</p></details>
+      <details><summary>E se o pagamento online ainda não estiver disponível?</summary><p>Se o site mostrar que o pagamento online ainda não foi ativado, nenhum valor é cobrado por aqui. Nesse caso, conclua a compra abrindo um ticket no Discord.</p></details>
+    </div>
+  </section>
 
-    </main>
+  <section class="section-shell reveal">
+    <div class="final-cta">
+      <h2>Pronto para organizar seu servidor?</h2>
+      <p>Comece pelo Bot de Ticket ou fale com a loja no Discord para montar a solução do seu projeto.</p>
+      <div class="hero-cta center">
+        <a class="btn btn-light btn-large" href="#catalogo">Ver produtos</a>
+        <a class="btn btn-outline-light btn-large" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Abrir ticket no Discord</a>
+      </div>
+    </div>
+  </section>
+</main>
 
-    <!-- Barra de Navegação Inferior Fixa (Estilo Japa Store) -->
-    <nav class="fixed bottom-0 left-0 right-0 bg-darkBg/95 backdrop-blur-md border-t border-gray-800 px-6 py-3 flex justify-between items-center z-40">
-        <button onclick="toggleMenu()" class="flex flex-col items-center text-gray-400 hover:text-white text-[10px] focus:outline-none">
-            <i class="fa-solid fa-bars-staggered text-base mb-0.5"></i>
-            <span>Menu</span>
-        </button>
-        <button onclick="toggleMenu()" class="flex flex-col items-center text-neonPurple text-[10px] focus:outline-none">
-            <i class="fa-solid fa-shapes text-base mb-0.5"></i>
-            <span>Categorias</span>
-        </button>
-        <a href="#" class="flex flex-col items-center text-gray-400 hover:text-white text-[10px]">
-            <i class="fa-solid fa-headset text-base mb-0.5"></i>
-            <span>Suporte</span>
-        </a>
+<footer class="site-footer">
+  <div class="footer-inner section-shell">
+    <div>
+      <a class="brand" href="#topo"><span class="brand-mark" aria-hidden="true">T</span><span class="brand-text">THEUS<em>SYSTEMS</em></span></a>
+      <p>Sistemas digitais para Discord e FiveM, com compra pelo site ou por ticket.</p>
+    </div>
+    <nav aria-label="Links do rodapé">
+      <a href="#catalogo">Catálogo</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="termos.html">Termos de uso</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Discord</a>
     </nav>
+  </div>
+  <p class="footer-note section-shell">© <span id="year"></span> Theus Systems. Licenças mensais por servidor; ativação após confirmação do pagamento.</p>
+</footer>
 
-    <!-- Script de Interação do Menu -->
-    <script>
-        function toggleMenu() {
-            const menu = document.getElementById('sideMenu');
-            menu.classList.toggle('hidden');
-        }
-    </script>
+<!-- MODAL DETALHES -->
+<div class="overlay" id="product-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="icon-close" type="button" data-close-modal aria-label="Fechar detalhes">×</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- CARRINHO / CHECKOUT -->
+<div class="overlay overlay-right" id="cart-overlay" hidden>
+  <aside class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="cart-head">
+      <h2 id="cart-title">Seu carrinho</h2>
+      <button class="icon-close" type="button" data-close-cart aria-label="Fechar carrinho">×</button>
+    </div>
+    <div class="cart-body">
+      <div id="cart-items"></div>
+      <div class="cart-empty" id="cart-empty">
+        <p>Seu carrinho está vazio.</p>
+        <button class="btn btn-ghost" type="button" data-close-cart>Ver produtos</button>
+      </div>
+
+      <form id="checkout-form" novalidate hidden>
+        <div class="cart-total"><span>Total</span><strong id="cart-total">R$ 0,00</strong></div>
+        <h3>Dados para a licença</h3>
+        <p class="form-hint">Esses dados vinculam a licença mensal ao seu servidor do Discord.</p>
+        <label>Nome completo
+          <input name="name" type="text" autocomplete="name" required minlength="2" placeholder="Seu nome">
+        </label>
+        <label>E-mail
+          <input name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com">
+        </label>
+        <label>Seu ID de usuário do Discord
+          <input name="discord_user_id" type="text" inputmode="numeric" autocomplete="off" required pattern="[0-9]{17,20}" placeholder="Ex.: 123456789012345678">
+          <small>Ative o Modo Desenvolvedor no Discord, clique com o botão direito no seu perfil e escolha “Copiar ID do usuário”.</small>
+        </label>
+        <label>ID do servidor (guild)
+          <input name="guild_id" type="text" inputmode="numeric" autocomplete="off" required pattern="[0-9]{17,20}" placeholder="Ex.: 123456789012345678">
+          <small>Clique com o botão direito no ícone do servidor e escolha “Copiar ID do servidor”.</small>
+        </label>
+        <p class="form-error" id="checkout-error" role="alert" hidden></p>
+        <div class="checkout-notice" id="checkout-notice" hidden></div>
+        <button class="btn btn-primary btn-block btn-large" type="submit" id="checkout-submit">Pagar pelo site</button>
+        <p class="form-hint center">Ao continuar, você concorda com os <a href="termos.html">Termos de uso</a> e a <a href="privacidade.html">Política de privacidade</a>.</p>
+        <div class="or-divider"><span>ou</span></div>
+        <a class="btn btn-dark btn-block" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Comprar por ticket no Discord</a>
+      </form>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="assets/app.js" defer></script>
 </body>
 </html>
