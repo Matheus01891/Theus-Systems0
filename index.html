@@ -15,75 +15,93 @@
 
 <header class="site-header" id="topo">
   <a class="brand" href="#topo" aria-label="Theus Systems — início">
-    <span class="brand-mark" aria-hidden="true">T</span>
-    <span class="brand-text">THEUS<em>SYSTEMS</em></span>
+    <span class="brand-text">THEUS<em>systems</em></span>
   </a>
   <nav class="main-nav" aria-label="Navegação principal">
-    <a href="#catalogo">Catálogo</a>
-    <a href="#vantagens">Vantagens</a>
+    <a href="#catalogo">Produtos</a>
+    <a href="#bot">Bot de Ticket</a>
     <a href="#como-funciona">Como funciona</a>
     <a href="#faq">Dúvidas</a>
   </nav>
   <div class="header-actions">
-    <a class="btn btn-ghost btn-small hide-mobile" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Discord</a>
+    <a class="btn btn-discord" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.6 5.3A16 16 0 0 0 14.6 4l-.2.4a13 13 0 0 1 3.4 1.7 12.6 12.6 0 0 0-11.6 0A13 13 0 0 1 9.6 4.4L9.4 4a16 16 0 0 0-4 1.3C2.9 9.1 2.2 12.8 2.5 16.5A16.2 16.2 0 0 0 7.4 19l.4-.6a10.7 10.7 0 0 1-1.7-.8l.4-.3a11.6 11.6 0 0 0 10 0l.4.3c-.5.3-1.1.6-1.7.8l.4.6a16.2 16.2 0 0 0 4.9-2.5c.4-4.3-.7-8-1.9-11.2ZM8.7 14.6c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8Zm6.6 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8Z"/></svg>
+      Discord</a>
     <button class="cart-button" id="open-cart" type="button" aria-label="Abrir carrinho">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 12.2a1.8 1.8 0 0 0 1.8 1.4h8.9a1.8 1.8 0 0 0 1.8-1.4L21.5 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>
       <span class="cart-count" id="cart-count">0</span>
     </button>
-    <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Abrir menu"><span></span><span></span><span></span></button>
   </div>
-  <nav class="mobile-nav" id="mobile-nav" aria-label="Menu móvel" hidden>
-    <a href="#catalogo">Catálogo</a><a href="#vantagens">Vantagens</a><a href="#como-funciona">Como funciona</a><a href="#faq">Dúvidas</a>
-    <a href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Comprar pelo Discord</a>
-  </nav>
 </header>
 
-<main>
-  <!-- HERO -->
-  <section class="hero section-shell">
-    <div class="hero-copy reveal is-visible">
-      <p class="eyebrow"><span class="pulse-dot"></span> Loja oficial Theus Systems</p>
-      <h1>Sistemas que organizam seu servidor <span class="gradient-text">sem complicação.</span></h1>
-      <p class="hero-lead">Bot de tickets para Discord, gestão para facções FiveM e logs de segurança — compre direto pelo site ou, se preferir, abra um ticket no nosso Discord.</p>
-      <div class="hero-cta">
-        <a class="btn btn-primary btn-large" href="#catalogo">Ver produtos
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-dark btn-large" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Comprar por ticket</a>
-      </div>
-      <ul class="hero-points">
-        <li>Licença mensal por servidor</li>
-        <li>Ativação após confirmação do pagamento</li>
-        <li>Alternativa de compra pelo Discord</li>
-      </ul>
-    </div>
+<div class="store-layout">
+  <aside class="store-sidebar" aria-label="Categorias e comunidade">
+    <nav class="category-nav" aria-label="Categorias de produtos">
+      <button type="button" class="category-link is-active" data-filter="todos"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span> Todos os produtos</button>
+      <button type="button" class="category-link" data-filter="bots"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg></span> Bots de Discord</button>
+      <button type="button" class="category-link" data-filter="fivem"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 5 5c0 2.2-1.8 4-4 4-1.2 0-2.3-.5-3-1.4H9C8.3 16.5 7.2 17 6 17a4 4 0 0 1-4-4 5 5 0 0 1 5-5Z"/><path d="M7 11v4M5 13h4"/><circle cx="16.5" cy="11.5" r=".6"/><circle cx="18.5" cy="14" r=".6"/></svg></span> FiveM</button>
+      <button type="button" class="category-link" data-filter="seguranca"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span> Sistemas</button>
+    </nav>
+    <section class="community-card" aria-label="Comunidade no Discord">
+      <h2><span class="online-dot" aria-hidden="true"></span> Comunidade no Discord</h2>
+      <p>A loja oficial da Theus Systems fica no Discord: atendimento, orçamentos e entrega dos produtos acontecem por lá.</p>
+      <a class="btn btn-discord btn-block" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Entrar no servidor</a>
+    </section>
+  </aside>
 
-    <div class="hero-visual reveal is-visible" aria-label="Destaques da loja">
-      <div class="coverflow" id="coverflow" aria-roledescription="carrossel" aria-label="Produtos em destaque">
-        <div class="coverflow-stage" id="coverflow-stage"></div>
-        <div class="coverflow-controls">
-          <button type="button" id="cover-prev" aria-label="Produto anterior">‹</button>
-          <div class="coverflow-dots" id="coverflow-dots" role="tablist" aria-label="Escolher destaque"></div>
-          <button type="button" id="cover-next" aria-label="Próximo produto">›</button>
+  <main class="store-main">
+  <!-- HERO -->
+  <section class="hero" id="bot">
+    <div class="hero-copy reveal is-visible">
+      <p class="hero-badge">⚡ NOVO · BOT DE TICKET</p>
+      <h1>A revolução na gestão do seu servidor <span>já começou.</span></h1>
+      <p class="hero-lead">Chega de perder tempo com atendimento bagunçado. Bots e sistemas sob medida, automação e segurança total — feitos para o seu servidor Discord e FiveM.</p>
+      <div class="hero-price"><span>Bot de Ticket por</span><strong data-offer-price>R$ 12,90<small>/mês</small></strong><span>por servidor</span></div>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#catalogo">Ver produtos</a>
+        <button class="btn btn-hero-ghost" type="button" data-add-to-cart="bot-ticket-theus-systems">Assinar o bot</button>
+      </div>
+      <p class="hero-note">Pagamento online é liberado após a configuração do Mercado Pago; até lá, finalize por ticket no Discord.</p>
+    </div>
+    <div class="hero-visual reveal is-visible" aria-hidden="true">
+      <div class="hero-mock">
+        <div class="mock-panel">
+          <div class="mock-head"><span></span><span></span><span></span><strong>painel-de-tickets</strong></div>
+          <div class="mock-row is-wide"></div><div class="mock-row"></div><div class="mock-row is-mid"></div>
+          <div class="mock-grid"><i></i><i></i><i></i><i></i></div>
+          <div class="mock-row is-mid"></div><div class="mock-row"></div>
         </div>
+        <div class="mock-card">
+          <span class="mock-check">✓</span>
+          <div class="mock-row is-wide"></div><div class="mock-row is-mid"></div><div class="mock-row"></div>
+        </div>
+        <svg class="mock-bolt bolt-a" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+        <svg class="mock-bolt bolt-b" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+        <p class="mock-caption">✓ Transcript, ranking e painel personalizável</p>
       </div>
     </div>
   </section>
 
-  <!-- OFERTA -->
-  <section class="offer-strip section-shell reveal" aria-label="Oferta em destaque">
-    <div class="offer-card">
-      <div>
-        <p class="offer-kicker">Destaque da loja</p>
-        <h2>Bot de Ticket Theus Systems</h2>
-        <p>Atendimento organizado no seu Discord, com licença vinculada ao seu servidor.</p>
-      </div>
-      <div class="offer-price">
-        <span>a partir de</span>
-        <strong data-offer-price>R$ 12,90<small>/mês</small></strong>
-      </div>
-      <div class="offer-actions">
-        <button class="btn btn-primary" type="button" data-add-to-cart="bot-ticket-theus-systems">Adicionar ao carrinho</button>
-        <a class="btn btn-ghost" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Pedir por ticket</a>
+  <section class="benefits-bar reveal" aria-label="Vantagens da loja">
+    <article><span>▣</span><div><h2>Pedido direto no site</h2><p>Checkout rápido, sem depender do Discord</p></div></article>
+    <article><span>&lt;/&gt;</span><div><h2>Sistemas sob medida</h2><p>Configurados pro seu servidor</p></div></article>
+    <article><span>↻</span><div><h2>Sempre atualizado</h2><p>Melhorias e correções contínuas</p></div></article>
+    <article><span>◎</span><div><h2>Suporte no Discord</h2><p>Atendimento direto com a loja</p></div></article>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track">
+    <span>Transcript automático ✦ Ranking da staff ✦ Painel personalizável ✦ Bloqueio de links ✦ Canal de voz no ticket ✦ Licença por servidor ✦&nbsp;</span>
+    <span>Transcript automático ✦ Ranking da staff ✦ Painel personalizável ✦ Bloqueio de links ✦ Canal de voz no ticket ✦ Licença por servidor ✦&nbsp;</span>
+  </div></div>
+
+  <section class="section-shell highlights-section" aria-label="Produtos em destaque">
+    <div class="section-head reveal"><h2>Destaques em <span class="gradient-text">3D</span></h2></div>
+    <div class="coverflow" id="coverflow" aria-roledescription="carrossel" aria-label="Produtos em destaque">
+      <div class="coverflow-stage" id="coverflow-stage"></div>
+      <div class="coverflow-controls">
+        <button type="button" id="cover-prev" aria-label="Produto anterior">‹</button>
+        <div class="coverflow-dots" id="coverflow-dots" role="tablist" aria-label="Escolher destaque"></div>
+        <button type="button" id="cover-next" aria-label="Próximo produto">›</button>
       </div>
     </div>
   </section>
@@ -122,9 +140,25 @@
   <!-- VANTAGENS / BENTO -->
   <section class="section-shell" id="vantagens">
     <div class="section-head reveal">
-      <p class="eyebrow">Por que a Theus Systems</p>
-      <h2>Pensado para quem administra servidor</h2>
-      <p>Compra simples, licença clara e um canal direto para falar com a loja quando precisar.</p>
+      <p class="eyebrow">Por dentro do bot</p>
+      <h2>Atendimento organizado, sem bagunça</h2>
+      <p>Transcript, ranking da staff e avisos automáticos para nenhum ticket ficar esquecido.</p>
+    </div>
+
+    <div class="bot-showcase reveal">
+      <article class="showcase-card showcase-chart">
+        <div class="showcase-head"><span class="showcase-icon bell-icon">🔔</span><div><h3>Tickets sob controle</h3><p>Aviso de ticket parado e staff ausente</p></div></div>
+        <svg class="chart-svg" viewBox="0 0 320 110" role="img" aria-label="Gráfico ilustrativo de atendimentos"><path class="chart-area" d="M0 92 C45 84 62 58 96 64 S150 88 184 54 S258 18 320 28 L320 110 L0 110Z"/><path class="chart-line" d="M0 92 C45 84 62 58 96 64 S150 88 184 54 S258 18 320 28"/></svg>
+        <div class="counter-row"><div><strong><span data-count="12">0</span>h</strong><small>aviso de inatividade</small></div><div><strong>24/7</strong><small>painel sempre aberto</small></div></div>
+      </article>
+      <article class="showcase-card">
+        <div class="showcase-head"><span class="showcase-icon loading-icon">◌</span><div><h3>Ranking da staff</h3><p>Desempenho de quem atende</p></div></div>
+        <div class="ranking-bars">
+          <div><span>Atendimentos</span><i style="--bar:88%"></i></div>
+          <div><span>Tempo de resposta</span><i style="--bar:72%"></i></div>
+          <div><span>Tickets fechados</span><i style="--bar:64%"></i></div>
+        </div>
+      </article>
     </div>
     <div class="bento-grid">
       <article class="bento-card bento-wide reveal">
@@ -219,7 +253,8 @@
       </div>
     </div>
   </section>
-</main>
+  </main>
+</div>
 
 <footer class="site-footer">
   <div class="footer-inner section-shell">
