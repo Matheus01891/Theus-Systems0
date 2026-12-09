@@ -1,0 +1,13 @@
+{
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "theus-systems-store",
+  "private": true,
+  "scripts": {
+    "check": "for f in api/*.js lib/*.js tests/*.js; do node --check \"$f\" || exit 1; done",
+    "test": "node --test tests/*.test.js"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

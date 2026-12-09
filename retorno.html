@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status do pedido — Theus Systems</title>
+<meta name="description" content="Acompanhe o status do seu pedido na Theus Systems.">
+<meta name="theme-color" content="#0b5cff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b16'/%3E%3Cpath d='M14 18h36v9H38v23h-12V27H14z' fill='%232f7bff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Theus Systems — voltar para a loja">
+    <span class="brand-mark" aria-hidden="true">T</span>
+    <span class="brand-text">THEUS<em>SYSTEMS</em></span>
+  </a>
+  <div class="header-actions">
+    <a class="btn btn-ghost btn-small" href="index.html">Voltar para a loja</a>
+  </div>
+</header>
+
+<main>
+  <section class="section-shell page-hero">
+    <p class="eyebrow">Retorno do pagamento</p>
+    <div class="status-card is-pending" id="status-card" role="status" aria-live="polite">
+      <div class="status-icon" id="status-icon"><span class="spinner" aria-hidden="true"></span></div>
+      <h1 id="status-title">Consultando seu pedido…</h1>
+      <p id="status-message">Estamos verificando o status do pagamento. Um instante.</p>
+      <div><span class="order-ref" id="order-ref" hidden></span></div>
+      <div class="status-actions">
+        <button class="btn btn-primary" type="button" onclick="window.location.reload()">Atualizar status</button>
+        <a class="btn btn-dark" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Falar no Discord</a>
+        <a class="btn btn-ghost" href="index.html">Voltar para a loja</a>
+      </div>
+    </div>
+    <p>A ativação da licença acontece após a confirmação do pagamento, para o servidor informado no checkout. Guarde o número do pedido: ele é a referência para qualquer atendimento sobre esta compra.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner section-shell">
+    <div>
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">T</span><span class="brand-text">THEUS<em>SYSTEMS</em></span></a>
+      <p>Sistemas digitais para Discord e FiveM, com compra pelo site ou por ticket.</p>
+    </div>
+    <nav aria-label="Links do rodapé">
+      <a href="index.html#catalogo">Catálogo</a>
+      <a href="termos.html">Termos de uso</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Discord</a>
+    </nav>
+  </div>
+  <p class="footer-note section-shell">© <span id="year"></span> Theus Systems. Licenças mensais por servidor; ativação após confirmação do pagamento.</p>
+</footer>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,668 @@
+/* Theus Systems — frontend da loja.
+   Checkout principal pelo site (POST /api/checkout) com alternativa por ticket no Discord.
+   GET /api/products atualiza o catálogo quando disponível; sem ele, usa o fallback local. */
+(function () {
+  "use strict";
+
+  var DISCORD_URL = "https://discord.gg/EgS3J8KBX3";
+  var CART_KEY = "theus-systems-cart-v1";
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var ICONS = {
+    ticket: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>',
+    panel: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 15h4M8 12.5h7"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>'
+  };
+
+  var FALLBACK_PRODUCTS = [
+    {
+      id: "bot-ticket-theus-systems",
+      name: "Bot de Ticket Theus Systems",
+      category: "bots",
+      categoryLabel: "Bots Discord",
+      badge: "Destaque",
+      icon: "ticket",
+      priceCents: 1290,
+      period: "/mês",
+      description: "Atendimento organizado no seu Discord: painel de tickets para compra, orçamento, suporte e dúvidas, com canais privados para cada atendimento.",
+      features: [
+        "Painel de tickets com categorias de atendimento",
+        "Canais privados por ticket, com assumir e fechar",
+        "Licença mensal vinculada ao seu servidor",
+        "Configuração própria para cada servidor"
+      ]
+    },
+    {
+      id: "painel-gestao-faccao-fivem",
+      name: "Painel de Gestão de Facção FiveM",
+      category: "fivem",
+      categoryLabel: "FiveM",
+      badge: "Sob consulta",
+      icon: "panel",
+      priceCents: null,
+      period: "",
+      description: "Gestão da sua facção em um painel só: organização de membros, registros e acompanhamento das atividades do grupo.",
+      features: [
+        "Organização de membros e registros da facção",
+        "Acompanhamento das atividades do grupo",
+        "Escopo definido conforme a necessidade do servidor",
+        "Proposta fechada por ticket no Discord"
+      ]
+    },
+    {
+      id: "sistema-logs-seguranca",
+      name: "Sistema de Logs e Segurança",
+      category: "seguranca",
+      categoryLabel: "Segurança",
+      badge: "Sob consulta",
+      icon: "shield",
+      priceCents: null,
+      period: "",
+      description: "Registro e acompanhamento das ações importantes do servidor, para a equipe saber o que aconteceu e agir com segurança.",
+      features: [
+        "Registro das ações importantes do servidor",
+        "Histórico para consulta da equipe",
+        "Escopo definido conforme a necessidade do servidor",
+        "Proposta fechada por ticket no Discord"
+      ]
+    }
+  ];
+
+  var products = FALLBACK_PRODUCTS.slice();
+  var cart = loadCart();
+  var activeFilter = "todos";
+  var searchTerm = "";
+  var lastFocused = null;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function formatPrice(cents) {
+    return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function productById(id) {
+    for (var i = 0; i < products.length; i++) if (products[i].id === id) return products[i];
+    return null;
+  }
+  function priceLabel(p) {
+    if (p.priceCents == null) return "Sob consulta";
+    return formatPrice(p.priceCents) + (p.period ? '<small>' + escapeHtml(p.period) + "</small>" : "");
+  }
+
+  /* ---------- carrinho (persistência local) ---------- */
+  function loadCart() {
+    try {
+      var raw = window.localStorage.getItem(CART_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(function (i) { return i && i.id && i.quantity > 0; });
+    } catch (e) { return []; }
+  }
+  function saveCart() {
+    try { window.localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) { /* sem persistência */ }
+  }
+  function cartCount() { return cart.reduce(function (s, i) { return s + i.quantity; }, 0); }
+  function cartTotalCents() {
+    return cart.reduce(function (s, i) {
+      var p = productById(i.id);
+      return s + (p && p.priceCents != null ? p.priceCents * i.quantity : 0);
+    }, 0);
+  }
+  function addToCart(id, openDrawer) {
+    var p = productById(id);
+    if (!p || p.priceCents == null) return;
+    var found = null;
+    cart.forEach(function (i) { if (i.id === id) found = i; });
+    if (found) found.quantity = Math.min(found.quantity + 1, 99);
+    else cart.push({ id: id, quantity: 1 });
+    saveCart(); renderCart();
+    showToast(p.name + " adicionado ao carrinho.");
+    if (openDrawer) openCart();
+  }
+  function setQuantity(id, qty) {
+    cart = cart.filter(function (i) {
+      if (i.id !== id) return true;
+      i.quantity = qty;
+      return qty > 0;
+    });
+    saveCart(); renderCart();
+  }
+
+  var toastTimer = null;
+  function showToast(message) {
+    var toast = $("#toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.hidden = false;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { toast.hidden = true; }, 3200);
+  }
+
+  /* ---------- catálogo ---------- */
+  function visibleProducts() {
+    var term = searchTerm.trim().toLowerCase();
+    return products.filter(function (p) {
+      var inFilter = activeFilter === "todos" || p.category === activeFilter;
+      var inSearch = !term || (p.name + " " + p.description + " " + p.categoryLabel).toLowerCase().indexOf(term) !== -1;
+      return inFilter && inSearch;
+    });
+  }
+
+  function productCard(p) {
+    var buyable = p.priceCents != null;
+    var action = buyable
+      ? '<button class="btn btn-primary" type="button" data-add="' + escapeHtml(p.id) + '">Adicionar</button>'
+      : '<a class="btn btn-dark" href="' + DISCORD_URL + '" target="_blank" rel="noopener noreferrer">Pedir por ticket</a>';
+    return '<article class="product-card" data-tilt>' +
+      '<div class="product-top"><span class="product-icon">' + (ICONS[p.icon] || ICONS.panel) + '</span>' +
+      '<span class="product-badge">' + escapeHtml(p.badge || p.categoryLabel) + "</span></div>" +
+      "<h3>" + escapeHtml(p.name) + "</h3>" +
+      '<p class="product-desc">' + escapeHtml(p.description) + "</p>" +
+      '<ul class="product-features">' + p.features.slice(0, 3).map(function (f) { return "<li>" + escapeHtml(f) + "</li>"; }).join("") + "</ul>" +
+      '<div class="product-foot"><div class="product-price' + (buyable ? "" : " consult") + '">' + priceLabel(p) + "</div>" +
+      '<div class="product-actions"><button class="btn btn-ghost" type="button" data-details="' + escapeHtml(p.id) + '">Detalhes</button>' + action + "</div></div>" +
+      "</article>";
+  }
+
+  function renderCatalog() {
+    var grid = $("#product-grid");
+    if (!grid) return;
+    var list = visibleProducts();
+    grid.innerHTML = list.map(productCard).join("");
+    $("#empty-state").hidden = list.length > 0;
+    $("#catalog-status").textContent = list.length === 1
+      ? "1 produto encontrado."
+      : list.length + " produtos encontrados.";
+    bindTilt(grid);
+  }
+
+  /* cards 3D com reflexo seguindo o cursor */
+  function bindTilt(root) {
+    if (reducedMotion || !window.matchMedia("(hover: hover)").matches) return;
+    $all("[data-tilt]", root).forEach(function (card) {
+      card.addEventListener("pointermove", function (ev) {
+        var r = card.getBoundingClientRect();
+        var x = (ev.clientX - r.left) / r.width;
+        var y = (ev.clientY - r.top) / r.height;
+        card.style.setProperty("--mx", (x * 100) + "%");
+        card.style.setProperty("--my", (y * 100) + "%");
+        card.style.transform = "rotateX(" + ((0.5 - y) * 7) + "deg) rotateY(" + ((x - 0.5) * 9) + "deg) translateY(-4px)";
+      });
+      card.addEventListener("pointerleave", function () { card.style.transform = ""; });
+    });
+  }
+
+  /* ---------- coverflow ---------- */
+  var coverIndex = 0;
+  var coverTimer = null;
+  function renderCoverflow() {
+    var stage = $("#coverflow-stage");
+    var dots = $("#coverflow-dots");
+    if (!stage) return;
+    stage.innerHTML = products.map(function (p, i) {
+      return '<button type="button" class="cover-card" data-cover="' + i + '" aria-label="Ver ' + escapeHtml(p.name) + '">' +
+        '<span class="cover-badge">' + escapeHtml(p.categoryLabel) + "</span>" +
+        '<span class="cover-icon">' + (ICONS[p.icon] || ICONS.panel) + "</span>" +
+        "<span class=\"cover-title\">" + escapeHtml(p.name) + "</span><span class=\"cover-desc\">" + escapeHtml(p.description) + "</span>" +
+        '<span class="cover-price"><span><small>' + (p.priceCents == null ? "valor" : "a partir de") + "</small><strong>" +
+        (p.priceCents == null ? "Sob consulta" : formatPrice(p.priceCents) + escapeHtml(p.period || "")) +
+        "</strong></span><span>Detalhes</span></span></button>";
+    }).join("");
+    dots.innerHTML = products.map(function (p, i) {
+      return '<button type="button" data-cover-dot="' + i + '" aria-label="Destaque ' + (i + 1) + ": " + escapeHtml(p.name) + '"></button>';
+    }).join("");
+    positionCoverflow();
+  }
+  function positionCoverflow() {
+    var cards = $all(".cover-card");
+    var n = cards.length;
+    cards.forEach(function (card, i) {
+      var offset = i - coverIndex;
+      if (offset > n / 2) offset -= n;
+      if (offset < -n / 2) offset += n;
+      var abs = Math.abs(offset);
+      card.classList.toggle("is-active", offset === 0);
+      card.style.transform = "translate(-50%,-50%) translateX(" + (offset * 62) + "%) translateZ(" + (-abs * 170) + "px) rotateY(" + (offset * -32) + "deg) scale(" + (1 - abs * 0.08) + ")";
+      card.style.opacity = abs > 1 ? "0" : String(1 - abs * 0.35);
+      card.style.zIndex = String(10 - abs);
+      card.style.pointerEvents = abs > 1 ? "none" : "auto";
+      card.setAttribute("aria-hidden", offset === 0 ? "false" : "true");
+      card.tabIndex = offset === 0 ? 0 : -1;
+    });
+    $all("[data-cover-dot]").forEach(function (dot, i) {
+      dot.classList.toggle("is-active", i === coverIndex);
+    });
+  }
+  function goCover(delta) {
+    coverIndex = (coverIndex + delta + products.length) % products.length;
+    positionCoverflow();
+  }
+  function startCoverAutoplay() {
+    if (reducedMotion || products.length < 2) return;
+    window.clearInterval(coverTimer);
+    coverTimer = window.setInterval(function () { goCover(1); }, 5200);
+  }
+
+  /* ---------- modal de detalhes ---------- */
+  function openModal(id) {
+    var p = productById(id);
+    var overlay = $("#product-modal");
+    if (!p || !overlay) return;
+    lastFocused = document.activeElement;
+    var buyable = p.priceCents != null;
+    $("#modal-content").innerHTML =
+      '<span class="product-icon">' + (ICONS[p.icon] || ICONS.panel) + "</span>" +
+      '<h2 id="modal-title">' + escapeHtml(p.name) + "</h2>" +
+      '<span class="product-badge">' + escapeHtml(p.categoryLabel) + "</span>" +
+      '<p class="product-desc" style="margin-top:14px">' + escapeHtml(p.description) + "</p>" +
+      '<ul class="product-features">' + p.features.map(function (f) { return "<li>" + escapeHtml(f) + "</li>"; }).join("") + "</ul>" +
+      '<p class="form-hint">' + (buyable
+        ? "Licença mensal por servidor. A ativação acontece após a confirmação do pagamento, para o servidor informado no checkout."
+        : "Produto sob consulta: o valor depende da necessidade do seu servidor. Abra um ticket no Discord para receber a proposta.") + "</p>" +
+      '<div class="modal-price">' + priceLabel(p) + "</div>" +
+      '<div class="modal-actions">' +
+      (buyable
+        ? '<button class="btn btn-primary" type="button" data-add="' + escapeHtml(p.id) + '">Adicionar ao carrinho</button>'
+        : "") +
+      '<a class="btn ' + (buyable ? "btn-ghost" : "btn-dark") + '" href="' + DISCORD_URL + '" target="_blank" rel="noopener noreferrer">Comprar por ticket no Discord</a>' +
+      "</div>";
+    overlay.hidden = false;
+    document.body.style.overflow = "hidden";
+    var close = $("[data-close-modal]", overlay);
+    if (close) close.focus();
+  }
+  function closeModal() {
+    var overlay = $("#product-modal");
+    if (!overlay || overlay.hidden) return;
+    overlay.hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocused && lastFocused.focus) lastFocused.focus();
+  }
+
+  /* ---------- carrinho / checkout ---------- */
+  function renderCart() {
+    var count = $("#cart-count");
+    if (count) count.textContent = String(cartCount());
+    var box = $("#cart-items");
+    if (!box) return;
+    // remove itens que não existem mais ou deixaram de ter preço
+    cart = cart.filter(function (i) { var p = productById(i.id); return p && p.priceCents != null; });
+    box.innerHTML = cart.map(function (i) {
+      var p = productById(i.id);
+      return '<div class="cart-item"><div><h3>' + escapeHtml(p.name) + '</h3><span class="unit">' +
+        formatPrice(p.priceCents) + escapeHtml(p.period || "") + " por licença</span></div>" +
+        '<span class="line-total">' + formatPrice(p.priceCents * i.quantity) + "</span>" +
+        '<div class="qty-control"><button type="button" data-qty="-1" data-id="' + escapeHtml(p.id) + '" aria-label="Diminuir quantidade">−</button>' +
+        "<strong>" + i.quantity + '</strong><button type="button" data-qty="1" data-id="' + escapeHtml(p.id) + '" aria-label="Aumentar quantidade">+</button></div>' +
+        '<button class="remove-item" type="button" data-remove="' + escapeHtml(p.id) + '">Remover</button></div>';
+    }).join("");
+    var hasItems = cart.length > 0;
+    $("#cart-empty").hidden = hasItems;
+    $("#checkout-form").hidden = !hasItems;
+    $("#cart-total").textContent = formatPrice(cartTotalCents());
+  }
+  function openCart() {
+    lastFocused = document.activeElement;
+    renderCart();
+    $("#cart-overlay").hidden = false;
+    document.body.style.overflow = "hidden";
+    var close = $("[data-close-cart]", $("#cart-overlay"));
+    if (close) close.focus();
+  }
+  function closeCart() {
+    var overlay = $("#cart-overlay");
+    if (!overlay || overlay.hidden) return;
+    overlay.hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocused && lastFocused.focus) lastFocused.focus();
+  }
+
+  function showCheckoutError(message) {
+    var el = $("#checkout-error");
+    el.textContent = message;
+    el.hidden = !message;
+  }
+  function showPaymentsNotConfigured() {
+    var notice = $("#checkout-notice");
+    notice.innerHTML = "<strong>Pagamento online ainda não ativado</strong>" +
+      "No momento não é possível concluir o pagamento pelo site e nenhum valor foi cobrado. " +
+      "Para comprar agora, abra um ticket no nosso Discord e finalize por lá." +
+      '<a class="btn btn-dark btn-block" href="' + DISCORD_URL + '" target="_blank" rel="noopener noreferrer">Abrir ticket no Discord</a>';
+    notice.hidden = false;
+  }
+
+  function validateCheckout(form) {
+    var data = {
+      name: form.elements.name.value.trim(),
+      email: form.elements.email.value.trim(),
+      discord_user_id: form.elements.discord_user_id.value.trim(),
+      guild_id: form.elements.guild_id.value.trim()
+    };
+    var problems = [];
+    function mark(field, invalid) {
+      form.elements[field].classList.toggle("is-invalid", invalid);
+      if (invalid) problems.push(field);
+    }
+    mark("name", data.name.length < 2);
+    mark("email", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email));
+    mark("discord_user_id", !/^\d{17,20}$/.test(data.discord_user_id));
+    mark("guild_id", !/^\d{17,20}$/.test(data.guild_id));
+    if (problems.length) {
+      var labels = { name: "nome", email: "e-mail válido", discord_user_id: "ID de usuário do Discord (17 a 20 números)", guild_id: "ID do servidor (17 a 20 números)" };
+      showCheckoutError("Confira os campos: " + problems.map(function (f) { return labels[f]; }).join(", ") + ".");
+      form.elements[problems[0]].focus();
+      return null;
+    }
+    showCheckoutError("");
+    return data;
+  }
+
+  function submitCheckout(ev) {
+    ev.preventDefault();
+    var form = ev.target;
+    if (!cart.length) { showCheckoutError("Seu carrinho está vazio."); return; }
+    var customer = validateCheckout(form);
+    if (!customer) return;
+
+    var button = $("#checkout-submit");
+    var notice = $("#checkout-notice");
+    notice.hidden = true;
+    button.disabled = true;
+    button.textContent = "Processando…";
+
+    var payload = {
+      items: cart.map(function (i) { return { product_id: i.id, quantity: i.quantity }; }),
+      customer: customer
+    };
+
+    fetch("/api/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        return { ok: res.ok, status: res.status, body: body || {} };
+      });
+    }).then(function (result) {
+      var body = result.body;
+      if (result.ok && body.checkout_url) {
+        try {
+          if (body.order_id) window.sessionStorage.setItem("theus-systems-last-order", String(body.order_id));
+        } catch (e) { /* ignora */ }
+        window.location.href = body.checkout_url;
+        return;
+      }
+      button.disabled = false;
+      button.textContent = "Pagar pelo site";
+      if (body.code === "payments_not_configured") {
+        showPaymentsNotConfigured();
+        return;
+      }
+      showCheckoutError(body.error || "Não foi possível iniciar o pagamento agora. Tente novamente ou compre por ticket no Discord.");
+    }).catch(function () {
+      button.disabled = false;
+      button.textContent = "Pagar pelo site";
+      showCheckoutError("Falha de conexão ao iniciar o pagamento. Confira sua internet e tente de novo, ou compre por ticket no Discord.");
+    });
+  }
+
+  /* ---------- produtos via API (com fallback local) ---------- */
+  function normalizeProduct(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var id = raw.slug || raw.id || raw.product_id;
+    var name = raw.name || raw.title;
+    if (!id || !name) return null;
+    var priceCents = null;
+    if (typeof raw.price_cents === "number") priceCents = raw.price_cents;
+    else if (typeof raw.priceCents === "number") priceCents = raw.priceCents;
+    else if (typeof raw.price === "number") priceCents = Math.round(raw.price * 100);
+    var known = null;
+    FALLBACK_PRODUCTS.forEach(function (p) { if (p.id === id) known = p; });
+    var category = raw.category || (known && known.category) || "bots";
+    var labels = { bots: "Bots Discord", fivem: "FiveM", seguranca: "Segurança" };
+    return {
+      id: String(id),
+      name: String(name),
+      category: category,
+      categoryLabel: raw.category_label || labels[category] || (known && known.categoryLabel) || "Produto",
+      badge: raw.badge || (priceCents == null ? "Sob consulta" : (known && known.badge) || "Disponível"),
+      icon: raw.icon || (known && known.icon) || "panel",
+      priceCents: priceCents,
+      period: raw.period || (known && known.period) || (priceCents != null ? "/mês" : ""),
+      description: raw.description || (known && known.description) || "",
+      features: Array.isArray(raw.features) && raw.features.length ? raw.features.map(String) : (known ? known.features : [])
+    };
+  }
+
+  function refreshProductsFromApi() {
+    if (!$("#product-grid")) return;
+    fetch("/api/products", { headers: { Accept: "application/json" } })
+      .then(function (res) { if (!res.ok) throw new Error("products " + res.status); return res.json(); })
+      .then(function (body) {
+        var list = Array.isArray(body) ? body : (body && Array.isArray(body.products) ? body.products : null);
+        if (!list) return;
+        var normalized = list.map(normalizeProduct).filter(Boolean);
+        if (!normalized.length) return;
+        products = normalized;
+        coverIndex = 0;
+        renderCatalog();
+        renderCoverflow();
+        renderCart();
+        updateOfferPrice();
+      })
+      .catch(function () { /* mantém o fallback local */ });
+  }
+
+  function updateOfferPrice() {
+    var el = $("[data-offer-price]");
+    var bot = productById("bot-ticket-theus-systems");
+    if (el && bot && bot.priceCents != null) {
+      el.innerHTML = formatPrice(bot.priceCents) + "<small>" + escapeHtml(bot.period || "") + "</small>";
+    }
+  }
+
+  /* ---------- página de retorno ---------- */
+  function initReturnPage() {
+    var card = $("#status-card");
+    if (!card) return;
+    var params = new URLSearchParams(window.location.search);
+    var orderId = params.get("order_id") || params.get("orderId") || "";
+    var token = params.get("token") || "";
+    var queryStatus = (params.get("status") || "").toLowerCase();
+
+    function render(state, title, message) {
+      card.className = "status-card is-" + state;
+      var icons = {
+        success: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+        pending: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+        failed: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+        unknown: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'
+      };
+      $("#status-icon").innerHTML = icons[state] || icons.unknown;
+      $("#status-title").textContent = title;
+      $("#status-message").textContent = message;
+      var ref = $("#order-ref");
+      if (orderId) { ref.textContent = "Pedido: " + orderId; ref.hidden = false; }
+      else ref.hidden = true;
+    }
+
+    function renderByStatus(status) {
+      var s = String(status || "").toLowerCase();
+      if (["paid", "approved", "success", "succeeded", "completed", "confirmed", "active"].indexOf(s) !== -1) {
+        render("success", "Pagamento confirmado",
+          "Recebemos a confirmação do seu pagamento. A licença será ativada para o servidor informado no checkout. Se precisar de ajuda, abra um ticket no Discord informando o número do pedido.");
+      } else if (["pending", "processing", "waiting", "in_process", "created"].indexOf(s) !== -1) {
+        render("pending", "Pagamento pendente",
+          "Seu pagamento ainda está sendo processado. Assim que for confirmado, a licença será ativada para o servidor informado. Você pode atualizar esta página em alguns instantes.");
+      } else if (["failed", "rejected", "cancelled", "canceled", "refunded", "expired", "error"].indexOf(s) !== -1) {
+        render("failed", "Pagamento não concluído",
+          "O pagamento não foi confirmado e nenhuma licença foi ativada. Você pode tentar novamente pelo site ou concluir a compra por ticket no Discord.");
+      } else {
+        render("unknown", "Status em verificação",
+          "Ainda não conseguimos confirmar o status deste pedido. Aguarde alguns instantes e atualize a página, ou abra um ticket no Discord informando o número do pedido.");
+      }
+    }
+
+    if (!orderId) {
+      if (queryStatus) { renderByStatus(queryStatus); return; }
+      render("unknown", "Nenhum pedido informado",
+        "Não encontramos o número do pedido neste link. Se você acabou de pagar, confira o link de retorno ou abra um ticket no Discord para verificarmos juntos.");
+      return;
+    }
+
+    render("pending", "Consultando seu pedido…", "Estamos verificando o status do pagamento. Um instante.");
+    $("#status-icon").innerHTML = '<span class="spinner" aria-hidden="true"></span>';
+
+    var url = "/api/order-status?order_id=" + encodeURIComponent(orderId);
+    if (token) url += "&token=" + encodeURIComponent(token);
+    fetch(url, { headers: { Accept: "application/json" } })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (body) {
+          if (!res.ok) throw new Error((body && body.error) || ("status " + res.status));
+          return body;
+        });
+      })
+      .then(function (body) {
+        renderByStatus(body.status || queryStatus);
+      })
+      .catch(function () {
+        if (queryStatus) { renderByStatus(queryStatus); return; }
+        render("unknown", "Não foi possível consultar agora",
+          "A consulta do pedido falhou neste momento — isso não significa que o pagamento deu errado. Atualize a página em alguns instantes ou abra um ticket no Discord informando o número do pedido.");
+      });
+  }
+
+  /* ---------- reveal / bento ---------- */
+  function initReveal() {
+    var items = $all(".reveal");
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      items.forEach(function (el) { el.classList.add("is-visible"); });
+      return;
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    items.forEach(function (el) { observer.observe(el); });
+  }
+  function initBentoLight() {
+    if (reducedMotion || !window.matchMedia("(hover: hover)").matches) return;
+    $all(".bento-card").forEach(function (card) {
+      card.addEventListener("pointermove", function (ev) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", ((ev.clientX - r.left) / r.width * 100) + "%");
+        card.style.setProperty("--my", ((ev.clientY - r.top) / r.height * 100) + "%");
+      });
+    });
+  }
+
+  /* ---------- eventos ---------- */
+  function initStorePage() {
+    if (!$("#product-grid")) return;
+    renderCatalog();
+    renderCoverflow();
+    renderCart();
+    updateOfferPrice();
+    startCoverAutoplay();
+    refreshProductsFromApi();
+
+    $("#catalog-search").addEventListener("input", function (ev) {
+      searchTerm = ev.target.value;
+      renderCatalog();
+    });
+    $("#filter-chips").addEventListener("click", function (ev) {
+      var chip = ev.target.closest("[data-filter]");
+      if (!chip) return;
+      activeFilter = chip.getAttribute("data-filter");
+      $all(".chip", $("#filter-chips")).forEach(function (c) { c.classList.toggle("is-active", c === chip); });
+      renderCatalog();
+    });
+    $("#clear-filters").addEventListener("click", function () {
+      searchTerm = ""; activeFilter = "todos";
+      $("#catalog-search").value = "";
+      $all(".chip", $("#filter-chips")).forEach(function (c) {
+        c.classList.toggle("is-active", c.getAttribute("data-filter") === "todos");
+      });
+      renderCatalog();
+    });
+
+    $("#cover-prev").addEventListener("click", function () { goCover(-1); startCoverAutoplay(); });
+    $("#cover-next").addEventListener("click", function () { goCover(1); startCoverAutoplay(); });
+    $("#coverflow").addEventListener("pointerenter", function () { window.clearInterval(coverTimer); });
+    $("#coverflow").addEventListener("pointerleave", startCoverAutoplay);
+
+    $("#open-cart").addEventListener("click", openCart);
+    $("#checkout-form").addEventListener("submit", submitCheckout);
+
+    document.addEventListener("click", function (ev) {
+      var add = ev.target.closest("[data-add]");
+      if (add) { addToCart(add.getAttribute("data-add"), false); return; }
+      var addOpen = ev.target.closest("[data-add-to-cart]");
+      if (addOpen) { addToCart(addOpen.getAttribute("data-add-to-cart"), true); return; }
+      var details = ev.target.closest("[data-details]");
+      if (details) { openModal(details.getAttribute("data-details")); return; }
+      var cover = ev.target.closest("[data-cover]");
+      if (cover) {
+        var idx = Number(cover.getAttribute("data-cover"));
+        if (idx === coverIndex) openModal(products[idx].id);
+        else { coverIndex = idx; positionCoverflow(); }
+        return;
+      }
+      var dot = ev.target.closest("[data-cover-dot]");
+      if (dot) { coverIndex = Number(dot.getAttribute("data-cover-dot")); positionCoverflow(); startCoverAutoplay(); return; }
+      if (ev.target.closest("[data-close-modal]")) { closeModal(); return; }
+      if (ev.target.closest("[data-close-cart]")) { closeCart(); return; }
+      var qty = ev.target.closest("[data-qty]");
+      if (qty) {
+        var id = qty.getAttribute("data-id");
+        var item = null;
+        cart.forEach(function (i) { if (i.id === id) item = i; });
+        if (item) setQuantity(id, Math.max(0, Math.min(99, item.quantity + Number(qty.getAttribute("data-qty")))));
+        return;
+      }
+      var remove = ev.target.closest("[data-remove]");
+      if (remove) { setQuantity(remove.getAttribute("data-remove"), 0); return; }
+      if (ev.target.id === "product-modal") closeModal();
+      if (ev.target.id === "cart-overlay") closeCart();
+    });
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { closeModal(); closeCart(); }
+    });
+  }
+
+  function initCommon() {
+    var year = $("#year");
+    if (year) year.textContent = String(new Date().getFullYear());
+    var menuButton = $("#menu-button");
+    var mobileNav = $("#mobile-nav");
+    if (menuButton && mobileNav) {
+      menuButton.addEventListener("click", function () {
+        var open = mobileNav.hidden;
+        mobileNav.hidden = !open;
+        menuButton.setAttribute("aria-expanded", String(open));
+      });
+      mobileNav.addEventListener("click", function () {
+        mobileNav.hidden = true;
+        menuButton.setAttribute("aria-expanded", "false");
+      });
+    }
+    initReveal();
+    initBentoLight();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initCommon();
+    initStorePage();
+    initReturnPage();
+  });
+})();
