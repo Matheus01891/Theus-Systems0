@@ -209,9 +209,9 @@
         '<span class="cover-badge">' + escapeHtml(p.categoryLabel) + "</span>" +
         '<span class="cover-icon">' + (ICONS[p.icon] || ICONS.panel) + "</span>" +
         "<span class=\"cover-title\">" + escapeHtml(p.name) + "</span><span class=\"cover-desc\">" + escapeHtml(p.description) + "</span>" +
-        '<span class="cover-price"><span><small>' + (p.priceCents == null ? "valor" : "a partir de") + "</small><strong>" +
+        '<span class="cover-price"><span class="cover-price-main"><small>' + (p.priceCents == null ? "valor" : "a partir de") + "</small><strong>" +
         (p.priceCents == null ? "Sob consulta" : formatPrice(p.priceCents) + escapeHtml(p.period || "")) +
-        "</strong></span><span>Detalhes</span></span></button>";
+        '</strong></span><span class="cover-details">Detalhes</span></span></button>';
     }).join("");
     dots.innerHTML = products.map(function (p, i) {
       return '<button type="button" data-cover-dot="' + i + '" aria-label="Destaque ' + (i + 1) + ": " + escapeHtml(p.name) + '"></button>';
@@ -579,17 +579,21 @@
       searchTerm = ev.target.value;
       renderCatalog();
     });
-    $("#filter-chips").addEventListener("click", function (ev) {
+    document.addEventListener("click", function (ev) {
       var chip = ev.target.closest("[data-filter]");
       if (!chip) return;
       activeFilter = chip.getAttribute("data-filter");
-      $all(".chip", $("#filter-chips")).forEach(function (c) { c.classList.toggle("is-active", c === chip); });
+      $all("[data-filter]").forEach(function (c) { c.classList.toggle("is-active", c.getAttribute("data-filter") === activeFilter); });
       renderCatalog();
+      if (chip.classList.contains("category-link")) {
+        var catalog = $("#catalogo");
+        if (catalog) catalog.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      }
     });
     $("#clear-filters").addEventListener("click", function () {
       searchTerm = ""; activeFilter = "todos";
       $("#catalog-search").value = "";
-      $all(".chip", $("#filter-chips")).forEach(function (c) {
+      $all("[data-filter]").forEach(function (c) {
         c.classList.toggle("is-active", c.getAttribute("data-filter") === "todos");
       });
       renderCatalog();
@@ -658,6 +662,23 @@
     }
     initReveal();
     initBentoLight();
+    $all("[data-count]").forEach(function (el) {
+      var target = Number(el.getAttribute("data-count")) || 0;
+      if (reducedMotion || !("IntersectionObserver" in window)) { el.textContent = String(target); return; }
+      var obs = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        obs.disconnect();
+        var start = null;
+        function tick(ts) {
+          if (!start) start = ts;
+          var k = Math.min(1, (ts - start) / 1100);
+          el.textContent = String(Math.round(target * k));
+          if (k < 1) window.requestAnimationFrame(tick);
+        }
+        window.requestAnimationFrame(tick);
+      }, { threshold: 0.4 });
+      obs.observe(el);
+    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
