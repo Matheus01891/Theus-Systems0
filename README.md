@@ -42,6 +42,7 @@ No projeto da Vercel: Settings → Environment Variables (Production e Preview):
 | `SITE_URL` | URL pública da loja, sem barra no final (ex.: `https://theus-systems.vercel.app`) |
 | `CORS_ALLOWED_ORIGIN` | Opcional; origem permitida nas APIs |
 | `ADMIN_TOKEN` | Token do painel admin (valor escolhido por você; nunca pelo chat) |
+| `BOT_API_TOKEN` | Token da fila site → bot do Discord (mesmo valor no `.env` do bot; nunca pelo chat) |
 
 Não é necessária chave pública/anon do Supabase nem public key do Mercado Pago neste fluxo (Checkout Pro redireciona para o Mercado Pago). Depois de salvar variáveis, faça um novo deploy para valerem.
 
@@ -62,6 +63,14 @@ No checkout o cliente informa o ID do servidor (guild) do Discord. Quando o webh
 3. Sem `ADMIN_TOKEN` configurado, o painel avisa que ainda não foi ativado e nada pode ser alterado por ele.
 
 O checkout sempre usa o preço do banco. O catálogo reserva em `lib/fallback-products.js` e o texto do site só servem de exibição quando o banco não responde; mantenha o preço igual ao do banco para não confundir.
+
+## Ticket automático no Discord (bot da loja)
+
+1. Aplique `supabase/migration-ticket-bot.sql` no SQL Editor do Supabase (colunas da fila em `orders`).
+2. Na Vercel, crie `BOT_API_TOKEN` com um valor longo escolhido por você e faça novo deploy.
+3. Hospede o bot da loja no servidor Theus Systems com o mesmo `BOT_API_TOKEN` e `SITE_API_URL` apontando para este site (passo a passo no README do bot).
+
+Com o bot online, cada pedido por ticket do site vira um canal privado de compra/suporte já com o resumo escrito. Sem o bot, o cliente usa o resumo copiável e o link do Discord, como antes. O assistente de dúvidas do site (`assets/assistant.js`) responde pela base fixa da loja e oferece ticket de suporte quando não sabe.
 
 ## Rodar testes
 
