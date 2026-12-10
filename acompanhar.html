@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acompanhar pedido — Theus Systems</title>
+<meta name="description" content="Acompanhe o status do seu pedido e do ticket no Discord com o código do pedido e o e-mail usado na compra.">
+<meta name="theme-color" content="#0b5cff">
+<link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Theus Systems — voltar para a loja">
+    <img class="brand-mark" src="assets/logo-mark.svg" alt="" width="44" height="44">
+    <span class="brand-text">THEUS<em>SYSTEMS</em></span>
+  </a>
+  <div class="header-actions">
+    <a class="btn btn-discord" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Discord</a>
+    <a class="btn btn-ghost btn-small" href="index.html">Ver a loja</a>
+  </div>
+</header>
+
+<main class="section-shell account-shell">
+  <section class="account-card" aria-labelledby="tracking-title">
+    <img class="brand-mark account-mark" src="assets/logo-mark.svg" alt="" width="56" height="56">
+    <h1 id="tracking-title">Acompanhar pedido</h1>
+    <p class="form-hint">Informe o código do pedido (formato TS-ABC123, mostrado ao enviar o formulário) e o mesmo e-mail usado no pedido para ver o status do ticket no Discord.</p>
+
+    <form id="tracking-form" novalidate>
+      <label>Código do pedido
+        <input name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required placeholder="Ex.: TS-ABC123">
+      </label>
+      <label>E-mail usado no pedido
+        <input name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com">
+      </label>
+      <p class="form-error" id="tracking-error" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block btn-large" type="submit" id="tracking-submit">Consultar status</button>
+    </form>
+
+    <div id="tracking-result" class="tracking-result" hidden aria-live="polite">
+      <p class="order-code" id="tracking-code"></p>
+      <p class="tracking-status" id="tracking-ticket-status"></p>
+      <dl class="tracking-details" id="tracking-details"></dl>
+      <p class="form-hint">Precisa falar com a loja? Continue pelo ticket no <a href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Discord oficial</a>, informando o código do pedido.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner section-shell">
+    <div>
+      <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo-mark.svg" alt="" width="44" height="44"><span class="brand-text">THEUS<em>SYSTEMS</em></span></a>
+      <p>Sistemas digitais para Discord e FiveM, com compra pelo site ou por ticket.</p>
+    </div>
+    <nav aria-label="Links do rodapé">
+      <a href="index.html#catalogo">Catálogo</a>
+      <a href="conta.html">Minha conta</a>
+      <a href="termos.html">Termos de uso</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Discord</a>
+    </nav>
+  </div>
+  <p class="footer-note section-shell">© <span id="year"></span> Theus Systems.</p>
+</footer>
+
+<script src="assets/acompanhar.js" defer></script>
+</body>
+</html>
