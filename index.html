@@ -27,6 +27,7 @@
     <a href="#faq">Dúvidas</a>
   </nav>
   <div class="header-actions">
+    <a class="btn btn-ghost btn-small account-link" id="account-link" href="conta.html">Entrar</a>
     <a class="btn btn-discord" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.6 5.3A16 16 0 0 0 14.6 4l-.2.4a13 13 0 0 1 3.4 1.7 12.6 12.6 0 0 0-11.6 0A13 13 0 0 1 9.6 4.4L9.4 4a16 16 0 0 0-4 1.3C2.9 9.1 2.2 12.8 2.5 16.5A16.2 16.2 0 0 0 7.4 19l.4-.6a10.7 10.7 0 0 1-1.7-.8l.4-.3a11.6 11.6 0 0 0 10 0l.4.3c-.5.3-1.1.6-1.7.8l.4.6a16.2 16.2 0 0 0 4.9-2.5c.4-4.3-.7-8-1.9-11.2ZM8.7 14.6c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8Zm6.6 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8Z"/></svg>
       Discord</a>
@@ -154,7 +155,7 @@
           <li>Quer ser avisado no lançamento? Abra um ticket e deixe seu interesse registrado.</li>
         </ul>
         <button class="btn btn-primary" type="button" data-ticket-interest="Keys aleatórias de jogos (em breve)">Registrar interesse no Discord</button>
-        <p class="form-hint">Ao clicar, copiamos um resumo pronto e abrimos o Discord — é só colar no ticket.</p>
+        <p class="form-hint">Você preenche seus dados aqui no site e recebe um resumo pronto para colar no ticket do Discord.</p>
       </div>
       <div class="keys-soon-visual" aria-hidden="true">
         <span class="keys-badge">EM BREVE</span>
@@ -234,7 +235,7 @@
       <div class="activation">
         <h3>Como ativa, passo a passo</h3>
         <ol class="activation-steps">
-          <li><strong>Escolha e abra o pedido</strong><span>Adicione o bot ao carrinho ou clique em comprar por ticket — o resumo do pedido é copiado para você colar no Discord.</span></li>
+          <li><strong>Escolha e abra o pedido</strong><span>Adicione o bot ao carrinho ou clique em comprar por ticket, preencha seus dados no formulário e receba o código e o resumo do pedido para colar no Discord.</span></li>
           <li><strong>Informe os IDs</strong><span>Seu ID de usuário e o ID do servidor (guild) que vai receber a licença.</span></li>
           <li><strong>Confirme o pagamento</strong><span>Hoje a compra é fechada por ticket no Discord. O pagamento online pelo site só entra quando for ativado — até lá, nada é cobrado por aqui.</span></li>
           <li><strong>Licença ativada e painel configurado</strong><span>Após a confirmação, a licença mensal é ativada para o seu servidor e o painel é configurado do seu jeito. Para renovar, é só pedir pelo ticket informando o servidor.</span></li>
@@ -326,6 +327,7 @@
       <a href="#catalogo">Catálogo</a>
       <a href="#keys">Keys</a>
     <a href="#como-funciona">Como funciona</a>
+      <a href="conta.html">Minha conta</a>
       <a href="termos.html">Termos de uso</a>
       <a href="privacidade.html">Privacidade</a>
       <a href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Discord</a>
@@ -380,10 +382,60 @@
         <p class="form-hint center">Ao continuar, você concorda com os <a href="termos.html">Termos de uso</a> e a <a href="privacidade.html">Política de privacidade</a>.</p>
         <div class="or-divider"><span>ou</span></div>
         <button class="btn btn-dark btn-block" type="button" data-ticket-cart>Comprar por ticket no Discord</button>
-        <p class="form-hint center">Copiamos o resumo do pedido e abrimos o Discord para você colar no ticket.</p>
+        <p class="form-hint center">Você preenche seus dados, o pedido fica registrado e recebe o resumo para colar no ticket do Discord.</p>
       </form>
     </div>
   </aside>
+</div>
+
+<!-- PEDIDO POR TICKET: dados primeiro, depois resumo + Discord -->
+<div class="overlay" id="ticket-modal" hidden>
+  <div class="modal ticket-modal" role="dialog" aria-modal="true" aria-labelledby="ticket-title">
+    <button class="icon-close" type="button" data-close-ticket aria-label="Fechar pedido por ticket">×</button>
+    <div id="ticket-form-step">
+      <p class="eyebrow">Pedido por ticket</p>
+      <h2 id="ticket-title">Preencha seus dados</h2>
+      <p class="form-hint" id="ticket-context">Assim a loja já sabe quem é você e o que quer quando abrir o ticket no Discord. Nenhum valor é cobrado nesta etapa.</p>
+      <p class="form-hint" id="ticket-account-hint">Já tem conta? <a href="conta.html">Entre</a> para preencher nome e e-mail automaticamente — mas não é obrigatório.</p>
+      <form id="ticket-form" novalidate>
+        <label>Seu nome
+          <input name="name" type="text" autocomplete="name" required minlength="2" placeholder="Seu nome">
+        </label>
+        <label>E-mail
+          <input name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com">
+        </label>
+        <label>Seu usuário ou ID do Discord
+          <input name="discord_contact" type="text" autocomplete="off" required placeholder="Ex.: @seuusuario ou 123456789012345678">
+          <small>É assim que a loja te encontra no ticket. Pode ser o @usuário ou o ID numérico.</small>
+        </label>
+        <label id="ticket-guild-label">ID do servidor (guild) <span id="ticket-guild-optional">(se for para um servidor)</span>
+          <input name="guild_id" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]{17,20}" placeholder="Ex.: 123456789012345678">
+          <small id="ticket-guild-hint">Clique com o botão direito no ícone do servidor e escolha “Copiar ID do servidor”.</small>
+        </label>
+        <label>Observação (opcional)
+          <textarea name="note" rows="3" maxlength="500" placeholder="Algo que a loja precise saber?"></textarea>
+        </label>
+        <p class="form-error" id="ticket-error" role="alert" hidden></p>
+        <button class="btn btn-primary btn-block btn-large" type="submit" id="ticket-submit">Enviar pedido</button>
+        <p class="form-hint center">Ao enviar, o pedido fica registrado na loja e você recebe o resumo para colar no ticket.</p>
+      </form>
+    </div>
+    <div id="ticket-success-step" hidden>
+      <p class="eyebrow">Pedido registrado</p>
+      <h2 id="ticket-success-title">Quase lá: abra o ticket no Discord</h2>
+      <p class="form-hint" id="ticket-success-text">Seu pedido foi registrado. Agora abra o Discord, crie o ticket e cole o resumo abaixo.</p>
+      <p class="order-code" id="ticket-order-code" hidden></p>
+      <label class="summary-label">Resumo do pedido
+        <textarea id="ticket-summary" rows="9" readonly></textarea>
+      </label>
+      <p class="form-hint" id="ticket-copy-status" role="status" aria-live="polite"></p>
+      <div class="modal-actions ticket-actions">
+        <button class="btn btn-ghost" type="button" id="ticket-copy">Copiar resumo</button>
+        <a class="btn btn-discord" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Abrir o Discord</a>
+      </div>
+      <button class="btn btn-dark btn-block" type="button" data-close-ticket>Fechar</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

@@ -10,11 +10,13 @@ Loja da Theus Systems: site estático + funções serverless na Vercel, dados no
 - `api/products.js` — lista produtos do Supabase (ou catálogo reserva só para exibição).
 - `admin.html` + `api/admin.js` — painel para cadastrar/editar produtos, preço, categoria, ativo/inativo e estoque (estoque em `metadata.stock`, sem migração nova), protegido pela variável `ADMIN_TOKEN`.
 - `api/checkout.js` — cria o pedido no Supabase e a preferência de pagamento no Mercado Pago.
+- `api/ticket-order.js` — registra pedido por ticket (status `pending`, sem cobrar): o cliente preenche nome/e-mail/Discord no site, recebe código + resumo e cola no ticket do Discord.
+- `conta.html` + `api/auth.js` — contas de cliente (cadastro nome/e-mail/senha, login e-mail/senha; senha com hash scrypt, sessão em cookie HttpOnly com hash no banco). Login não é exigido para pedir por ticket.
 - `api/order-status.js` — consulta o status do pedido com token.
 - `api/mercadopago-webhook.js` — recebe a confirmação do Mercado Pago, atualiza o pedido e ativa/renova a licença do bot.
 - `lib/` — regras de pedido, licença, assinatura do webhook, clientes Supabase/Mercado Pago.
-- `supabase/schema.sql` — tabelas `products`, `orders`, `order_items`, `bot_licenses`, `webhook_events`, com RLS e seed dos produtos.
-- São 5 funções em `api/` (limite do plano gratuito da Vercel é 12).
+- `supabase/schema.sql` — tabelas `products`, `orders`, `order_items`, `bot_licenses`, `webhook_events`, `customers`, `customer_sessions`, com RLS e seed dos produtos. Banco já existente: rode `supabase/migration-contas.sql` e exponha `customers`/`customer_sessions` na Data API.
+- São 7 funções em `api/` (limite do plano gratuito da Vercel é 12).
 
 Produtos: Bot de Ticket Theus Systems (R$ 12,90/mês por servidor — preço inicial, fácil de trocar), Painel de Gestão de Facção FiveM e Sistema de Logs e Segurança (sob consulta pelo Discord). A categoria Keys de Jogos aparece como “em breve”, sem preço nem estoque, até as keys serem cadastradas pelo painel.
 

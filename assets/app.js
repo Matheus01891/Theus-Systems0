@@ -73,6 +73,8 @@
 
   var products = FALLBACK_PRODUCTS.slice();
   var cart = loadCart();
+  var currentUser = null;
+  var ticketRequest = null;
   var activeFilter = "todos";
   var searchTerm = "";
   var lastFocused = null;
@@ -146,7 +148,11 @@
     toastTimer = window.setTimeout(function () { toast.hidden = true; }, 3200);
   }
 
-  /* ---------- ticket direto: copia resumo e abre o Discord ---------- */
+  /* ---------- pedido por ticket: dados primeiro, resumo depois ----------
+     Antes o botão dependia de window.open + clipboard logo após o clique;
+     no celular o navegador bloqueava a nova aba/cópia e "não levava a lugar
+     nenhum". Agora: formulário de dados -> registro no backend -> tela de
+     sucesso com código, resumo visível/copiável e link real para o Discord. */
   function copyText(text) {
     function fallback() {
       try {
@@ -168,44 +174,213 @@
     return Promise.resolve(fallback());
   }
 
-  function openTicketWithSummary(summary) {
-    var win = window.open(DISCORD_URL, "_blank", "noopener");
-    copyText(summary).then(function (copied) {
-      showToast(copied
-        ? "Resumo copiado! Cole no ticket do Discord."
-        : "Discord aberto. Descreva seu pedido no ticket.");
-      if (!win) window.location.href = DISCORD_URL;
-    });
-  }
-
-  function productSummary(p) {
-    var price = p.priceCents == null ? "Sob consulta" : formatPrice(p.priceCents) + (p.period || "");
-    return "Olá! Quero comprar pela Theus Systems:\n" +
-      "Produto: " + p.name + "\n" +
-      "Categoria: " + p.categoryLabel + "\n" +
-      "Valor no site: " + price + "\n" +
-      "Pode me passar os próximos passos?";
-  }
-
-  function cartSummary() {
-    var lines = ["Olá! Quero comprar pela Theus Systems:"];
-    cart.forEach(function (i) {
+  function ticketItemsDetailed() {
+    if (!ticketRequest) return [];
+    return ticketRequest.items.map(function (i) {
       var p = productById(i.id);
-      if (!p) return;
-      lines.push("- " + p.name + " x" + i.quantity + " — " + formatPrice(p.priceCents * i.quantity) + (p.period || ""));
-    });
-    lines.push("Total no site: " + formatPrice(cartTotalCents()));
-    var form = $("#checkout-form");
-    if (form && !form.hidden) {
-      var name = form.elements.name.value.trim();
-      var userId = form.elements.discord_user_id.value.trim();
-      var guildId = form.elements.guild_id.value.trim();
-      if (name) lines.push("Nome: " + name);
-      if (userId) lines.push("Meu ID do Discord: " + userId);
-      if (guildId) lines.push("ID do servidor (guild): " + guildId);
+      return p ? { product: p, quantity: i.quantity } : null;
+    }).filter(Boolean);
+  }
+
+  function clientTicketSummary(customer, code) {
+    var lines = ["Olá! Vim pelo site da Theus Systems e quero abrir um pedido por ticket."];
+    if (code) lines.push("Código do pedido: " + code);
+    if (ticketRequest && ticketRequest.subject) lines.push("Assunto: " + ticketRequest.subject);
+    var detailed = ticketItemsDetailed();
+    if (detailed.length) {
+      lines.push("Itens:");
+      var total = 0;
+      detailed.forEach(function (d) {
+        var price = d.product.priceCents == null
+          ? "sob consulta"
+          : formatPrice(d.product.priceCents * d.quantity) + (d.product.period || "");
+        if (d.product.priceCents != null) total += d.product.priceCents * d.quantity;
+        lines.push("- " + d.product.name + " x" + d.quantity + " — " + price);
+      });
+      if (total > 0) lines.push("Total no site: " + formatPrice(total));
     }
+    lines.push("Nome: " + customer.name);
+    lines.push("E-mail: " + customer.email);
+    lines.push("Discord: " + customer.discord_contact);
+    if (customer.guild_id) lines.push("ID do servidor (guild): " + customer.guild_id);
+    if (customer.note) lines.push("Observação: " + customer.note);
     lines.push("Pode me passar os próximos passos?");
     return lines.join("\n");
+  }
+
+  function openTicketModal(request) {
+    var overlay = $("#ticket-modal");
+    if (!overlay) { window.location.href = DISCORD_URL; return; }
+    ticketRequest = request;
+    lastFocused = document.activeElement;
+    closeModal();
+    closeCart();
+    $("#ticket-form-step").hidden = false;
+    $("#ticket-success-step").hidden = true;
+    $("#ticket-error").hidden = true;
+    $("#ticket-context").textContent = request.context +
+      " Nenhum valor é cobrado nesta etapa.";
+    var needsGuild = request.items.some(function (i) { return i.id === "bot-ticket-theus-systems"; });
+    $("#ticket-guild-optional").textContent = needsGuild
+      ? "(obrigatório para o bot)"
+      : "(se for para um servidor)";
+    $("#ticket-guild-hint").textContent = needsGuild
+      ? "A licença do bot é por servidor. Clique com o botão direito no ícone do servidor e escolha “Copiar ID do servidor”."
+      : "Clique com o botão direito no ícone do servidor e escolha “Copiar ID do servidor”.";
+    var form = $("#ticket-form");
+    form.elements.guild_id.required = needsGuild;
+    // Pré-preenche: conta logada primeiro, depois o checkout do carrinho.
+    var checkout = $("#checkout-form");
+    if (currentUser) {
+      if (!form.elements.name.value) form.elements.name.value = currentUser.name || "";
+      if (!form.elements.email.value) form.elements.email.value = currentUser.email || "";
+    }
+    if (checkout) {
+      if (!form.elements.name.value && checkout.elements.name.value) form.elements.name.value = checkout.elements.name.value;
+      if (!form.elements.email.value && checkout.elements.email.value) form.elements.email.value = checkout.elements.email.value;
+      if (!form.elements.discord_contact.value && checkout.elements.discord_user_id.value) form.elements.discord_contact.value = checkout.elements.discord_user_id.value;
+      if (!form.elements.guild_id.value && checkout.elements.guild_id.value) form.elements.guild_id.value = checkout.elements.guild_id.value;
+    }
+    $("#ticket-account-hint").hidden = Boolean(currentUser);
+    overlay.hidden = false;
+    document.body.style.overflow = "hidden";
+    form.elements.name.focus();
+  }
+
+  function closeTicketModal() {
+    var overlay = $("#ticket-modal");
+    if (!overlay || overlay.hidden) return;
+    overlay.hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocused && lastFocused.focus) lastFocused.focus();
+  }
+
+  function showTicketSuccess(summary, code, registered) {
+    $("#ticket-form-step").hidden = true;
+    $("#ticket-success-step").hidden = false;
+    $("#ticket-summary").value = summary;
+    var codeEl = $("#ticket-order-code");
+    if (code) {
+      codeEl.textContent = "Código do pedido: " + code;
+      codeEl.hidden = false;
+    } else {
+      codeEl.hidden = true;
+    }
+    $("#ticket-success-text").textContent = registered
+      ? "Seu pedido foi registrado na loja. Agora abra o Discord, crie o ticket e cole o resumo abaixo."
+      : "Não conseguimos registrar o pedido no site agora, mas está tudo certo: abra o Discord, crie o ticket e cole o resumo abaixo que a loja te atende do mesmo jeito.";
+    $("#ticket-copy-status").textContent = "";
+    copyText(summary).then(function (copied) {
+      $("#ticket-copy-status").textContent = copied
+        ? "Resumo copiado automaticamente — é só colar no ticket."
+        : "Se a cópia automática não funcionar, toque no resumo, selecione tudo e copie manualmente.";
+    });
+    var link = $("#ticket-success-step .btn-discord");
+    if (link) link.focus();
+  }
+
+  function submitTicket(ev) {
+    ev.preventDefault();
+    var form = ev.target;
+    var customer = {
+      name: form.elements.name.value.trim(),
+      email: form.elements.email.value.trim(),
+      discord_contact: form.elements.discord_contact.value.trim(),
+      guild_id: form.elements.guild_id.value.trim(),
+      note: form.elements.note.value.trim()
+    };
+    var problems = [];
+    function mark(field, invalid, label) {
+      form.elements[field].classList.toggle("is-invalid", invalid);
+      if (invalid) problems.push({ field: field, label: label });
+    }
+    var needsGuild = ticketRequest && ticketRequest.items.some(function (i) { return i.id === "bot-ticket-theus-systems"; });
+    mark("name", customer.name.length < 2, "seu nome");
+    mark("email", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email), "um e-mail válido");
+    mark("discord_contact", customer.discord_contact.length < 2, "seu usuário ou ID do Discord");
+    mark("guild_id", (needsGuild && !customer.guild_id) ||
+      (customer.guild_id !== "" && !/^\d{17,20}$/.test(customer.guild_id)),
+      needsGuild ? "o ID do servidor (17 a 20 números)" : "um ID de servidor válido (17 a 20 números) ou deixe vazio");
+    var errorEl = $("#ticket-error");
+    if (problems.length) {
+      errorEl.textContent = "Confira: " + problems.map(function (p) { return p.label; }).join(", ") + ".";
+      errorEl.hidden = false;
+      form.elements[problems[0].field].focus();
+      return;
+    }
+    errorEl.hidden = true;
+
+    var button = $("#ticket-submit");
+    button.disabled = true;
+    button.textContent = "Enviando…";
+    var payload = {
+      kind: ticketRequest.kind,
+      subject: ticketRequest.subject || "",
+      items: ticketRequest.items.map(function (i) { return { product_id: i.id, quantity: i.quantity }; }),
+      customer: customer
+    };
+    fetch("/api/ticket-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        return { ok: res.ok, body: body || {} };
+      });
+    }).then(function (result) {
+      button.disabled = false;
+      button.textContent = "Enviar pedido";
+      if (result.ok && result.body.summary) {
+        showTicketSuccess(result.body.summary, result.body.order_code || "", true);
+      } else if (result.body && result.body.code === "guild_id_required") {
+        errorEl.textContent = result.body.error;
+        errorEl.hidden = false;
+        form.elements.guild_id.classList.add("is-invalid");
+        form.elements.guild_id.focus();
+      } else {
+        // Nunca deixa sem próximo passo: resumo + link do Discord mesmo assim.
+        showTicketSuccess(clientTicketSummary(customer, ""), "", false);
+      }
+    }).catch(function () {
+      button.disabled = false;
+      button.textContent = "Enviar pedido";
+      showTicketSuccess(clientTicketSummary(customer, ""), "", false);
+    });
+  }
+
+  function ticketForProduct(p) {
+    openTicketModal({
+      kind: "product",
+      items: [{ id: p.id, quantity: 1 }],
+      subject: "",
+      context: "Pedido: " + p.name + ". Preencha seus dados para a loja te atender no ticket."
+    });
+  }
+  function ticketForCart() {
+    openTicketModal({
+      kind: "cart",
+      items: cart.map(function (i) { return { id: i.id, quantity: i.quantity }; }),
+      subject: "",
+      context: cart.length
+        ? "Pedido do carrinho (" + cartCount() + (cartCount() === 1 ? " item" : " itens") + ", " + formatPrice(cartTotalCents()) + "). Preencha seus dados para a loja te atender no ticket."
+        : "Preencha seus dados para a loja te atender no ticket."
+    });
+  }
+  function ticketForInterest(subject) {
+    openTicketModal({
+      kind: "interest",
+      items: [],
+      subject: subject,
+      context: "Interesse: " + subject + ". Ainda está em breve e sem venda — preencha seus dados para registrar o interesse."
+    });
+  }
+  function ticketGeneral() {
+    openTicketModal({
+      kind: "general",
+      items: [],
+      subject: "Atendimento pelo site",
+      context: "Preencha seus dados para a loja te atender no ticket."
+    });
   }
 
   /* ---------- catálogo ---------- */
@@ -419,7 +594,7 @@
     notice.innerHTML = "<strong>Pagamento online ainda não ativado</strong>" +
       "No momento não é possível concluir o pagamento pelo site e nenhum valor foi cobrado. " +
       "Para comprar agora, abra um ticket no nosso Discord e finalize por lá." +
-      '<button class="btn btn-dark btn-block" type="button" data-ticket-cart>Abrir ticket com o resumo copiado</button>';
+      '<button class="btn btn-dark btn-block" type="button" data-ticket-cart>Pedir por ticket no Discord</button>';
     notice.hidden = false;
   }
 
@@ -695,28 +870,30 @@
 
     $("#open-cart").addEventListener("click", openCart);
     $("#checkout-form").addEventListener("submit", submitCheckout);
+    var ticketForm = $("#ticket-form");
+    if (ticketForm) ticketForm.addEventListener("submit", submitTicket);
+    var ticketCopy = $("#ticket-copy");
+    if (ticketCopy) ticketCopy.addEventListener("click", function () {
+      copyText($("#ticket-summary").value).then(function (copied) {
+        $("#ticket-copy-status").textContent = copied
+          ? "Resumo copiado! Agora abra o Discord e cole no ticket."
+          : "Não deu para copiar automaticamente: toque no resumo, selecione tudo e copie manualmente.";
+        if (!copied) { $("#ticket-summary").focus(); $("#ticket-summary").select(); }
+      });
+    });
 
     document.addEventListener("click", function (ev) {
       var ticketProduct = ev.target.closest("[data-ticket-product]");
       if (ticketProduct) {
         var tp = productById(ticketProduct.getAttribute("data-ticket-product"));
-        openTicketWithSummary(tp ? productSummary(tp) : "Olá! Quero comprar pela Theus Systems. Pode me passar os próximos passos?");
+        if (tp) ticketForProduct(tp); else ticketGeneral();
         return;
       }
-      if (ev.target.closest("[data-ticket-cart]")) {
-        openTicketWithSummary(cart.length ? cartSummary() : "Olá! Quero comprar pela Theus Systems. Pode me passar os próximos passos?");
-        return;
-      }
+      if (ev.target.closest("[data-ticket-cart]")) { ticketForCart(); return; }
       var ticketInterest = ev.target.closest("[data-ticket-interest]");
-      if (ticketInterest) {
-        openTicketWithSummary("Olá! Tenho interesse em: " + ticketInterest.getAttribute("data-ticket-interest") +
-          ".\nSei que ainda está em breve e sem venda. Pode me avisar quando lançar?");
-        return;
-      }
-      if (ev.target.closest("[data-ticket-general]")) {
-        openTicketWithSummary("Olá! Vim pelo site da Theus Systems e quero falar sobre um produto. Pode me ajudar?");
-        return;
-      }
+      if (ticketInterest) { ticketForInterest(ticketInterest.getAttribute("data-ticket-interest")); return; }
+      if (ev.target.closest("[data-ticket-general]")) { ticketGeneral(); return; }
+      if (ev.target.closest("[data-close-ticket]")) { closeTicketModal(); return; }
       var add = ev.target.closest("[data-add]");
       if (add) { addToCart(add.getAttribute("data-add"), false); return; }
       var addOpen = ev.target.closest("[data-add-to-cart]");
@@ -746,10 +923,11 @@
       if (remove) { setQuantity(remove.getAttribute("data-remove"), 0); return; }
       if (ev.target.id === "product-modal") closeModal();
       if (ev.target.id === "cart-overlay") closeCart();
+      if (ev.target.id === "ticket-modal") closeTicketModal();
     });
 
     document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") { closeModal(); closeCart(); }
+      if (ev.key === "Escape") { closeModal(); closeCart(); closeTicketModal(); }
     });
   }
 
@@ -771,6 +949,7 @@
     }
     initReveal();
     initBentoLight();
+    initAccountLink();
     $all("[data-count]").forEach(function (el) {
       var target = Number(el.getAttribute("data-count")) || 0;
       if (reducedMotion || !("IntersectionObserver" in window)) { el.textContent = String(target); return; }
@@ -788,6 +967,23 @@
       }, { threshold: 0.4 });
       obs.observe(el);
     });
+  }
+
+  /* ---------- conta do cliente (cabeçalho) ---------- */
+  function initAccountLink() {
+    var link = $("#account-link");
+    if (!link) return;
+    fetch("/api/auth?action=me", { headers: { Accept: "application/json" } })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (body) {
+        if (body && body.authenticated && body.user) {
+          currentUser = body.user;
+          var first = String(body.user.name || "").trim().split(/\s+/)[0];
+          link.textContent = first ? "Olá, " + first : "Minha conta";
+          link.setAttribute("aria-label", "Minha conta (" + (body.user.email || "") + ")");
+        }
+      })
+      .catch(function () { /* mantém "Entrar" */ });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
