@@ -286,6 +286,16 @@
         ? "Resumo copiado automaticamente — é só colar no ticket."
         : "Se a cópia automática não funcionar, toque no resumo, selecione tudo e copie manualmente.";
     });
+    var trackingHint = $("#ticket-tracking-hint");
+    var trackingLink = $("#ticket-tracking-link");
+    if (trackingHint && trackingLink) {
+      if (registered && code) {
+        trackingLink.href = "acompanhar.html?codigo=" + encodeURIComponent(code);
+        trackingHint.hidden = false;
+      } else {
+        trackingHint.hidden = true;
+      }
+    }
     var link = $("#ticket-success-step .btn-discord");
     if (link) link.focus();
   }
