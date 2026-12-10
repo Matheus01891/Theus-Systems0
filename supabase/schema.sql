@@ -151,6 +151,12 @@ revoke all on public.orders, public.order_items, public.bot_licenses,
 revoke insert, update, delete on public.products from anon, authenticated;
 grant select on public.products to anon, authenticated;
 
+-- A API server-side usa a chave secreta (service_role): ela ignora RLS,
+-- mas ainda precisa de privilégio nas tabelas via Data API (PostgREST).
+grant usage on schema public to service_role;
+grant all on public.products, public.orders, public.order_items,
+  public.bot_licenses, public.webhook_events to service_role;
+
 -- -------------------------------------------------------------------- seed
 -- Bot de tickets: R$ 12,90/mês por servidor, com checkout.
 -- Demais: sob consulta (sem preço, checkout desligado).
