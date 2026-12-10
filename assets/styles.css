@@ -33,7 +33,7 @@ section.section-shell{padding:56px 0 8px}
 /* header */
 .site-header{position:sticky;top:0;z-index:100;height:var(--header-h);display:flex;align-items:center;gap:28px;padding:0 max(20px,calc((100% - 1180px)/2));background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
-.brand-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#101a33,var(--ink));color:#fff;display:grid;place-items:center;font-weight:900;font-size:22px;box-shadow:inset 0 -3px 0 var(--blue),var(--shadow-sm)}
+.brand-mark{width:44px;height:44px;border-radius:11px;display:block;flex:none;box-shadow:0 10px 24px rgba(11,92,255,.28)}
 .brand-text{font-weight:900;letter-spacing:.06em;line-height:1.05;font-size:17px}
 .brand-text em{display:block;font-style:normal;color:var(--blue);letter-spacing:.34em;font-size:11px}
 .main-nav{display:flex;gap:26px;margin-left:auto}
@@ -341,7 +341,9 @@ body{background:#edf0fa;background-image:linear-gradient(rgba(70,100,180,.055) 1
 .ambient{display:none}
 .site-header{height:66px;padding:0 max(24px,calc((100% - 1420px)/2));background:rgba(244,246,253,.92);gap:34px}
 .brand-text{font-size:27px;letter-spacing:.02em;color:#10245c;line-height:.92}
-.brand-text em{font-size:16px;letter-spacing:.42em;color:#2f6df6;text-transform:lowercase}
+.brand-text em{font-size:13px;letter-spacing:.34em;color:#0b5cff;text-transform:uppercase}
+.site-footer .brand-text{color:#fff}
+.site-footer .brand-text em{color:#38bdf8}
 .main-nav{margin-left:18px;gap:30px}
 .main-nav a{font-size:14.5px;color:#26335c}
 .header-actions{margin-left:auto}
@@ -453,7 +455,7 @@ body{background:#edf0fa;background-image:linear-gradient(rgba(70,100,180,.055) 1
   .bot-showcase{grid-template-columns:1fr}
 }
 @media(max-width:640px){
-  .brand-text{font-size:23px}.brand-text em{font-size:13px}
+  .brand-mark{width:38px;height:38px}.brand-text{font-size:22px}.brand-text em{font-size:11px;letter-spacing:.30em}
   .btn-discord{padding:10px 16px}
   .cart-button{width:46px;height:46px}
   .category-link{padding:11px 15px;font-size:14.5px}
