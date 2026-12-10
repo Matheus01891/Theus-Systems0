@@ -8,14 +8,15 @@ Loja da Theus Systems: site estático + funções serverless na Vercel, dados no
 
 - `index.html`, `retorno.html`, `termos.html`, `privacidade.html`, `assets/` — frontend (tema claro azul Theus, catálogo, carrinho e checkout).
 - `api/products.js` — lista produtos do Supabase (ou catálogo reserva só para exibição).
+- `admin.html` + `api/admin.js` — painel para cadastrar/editar produtos, preço, categoria, ativo/inativo e estoque (estoque em `metadata.stock`, sem migração nova), protegido pela variável `ADMIN_TOKEN`.
 - `api/checkout.js` — cria o pedido no Supabase e a preferência de pagamento no Mercado Pago.
 - `api/order-status.js` — consulta o status do pedido com token.
 - `api/mercadopago-webhook.js` — recebe a confirmação do Mercado Pago, atualiza o pedido e ativa/renova a licença do bot.
 - `lib/` — regras de pedido, licença, assinatura do webhook, clientes Supabase/Mercado Pago.
 - `supabase/schema.sql` — tabelas `products`, `orders`, `order_items`, `bot_licenses`, `webhook_events`, com RLS e seed dos produtos.
-- São 4 funções em `api/` (limite do plano gratuito da Vercel é 12).
+- São 5 funções em `api/` (limite do plano gratuito da Vercel é 12).
 
-Produtos: Bot de Ticket Theus Systems (R$ 12,90/mês por servidor — preço inicial, fácil de trocar), Painel de Gestão de Facção FiveM e Sistema de Logs e Segurança (sob consulta pelo Discord).
+Produtos: Bot de Ticket Theus Systems (R$ 12,90/mês por servidor — preço inicial, fácil de trocar), Painel de Gestão de Facção FiveM e Sistema de Logs e Segurança (sob consulta pelo Discord). A categoria Keys de Jogos aparece como “em breve”, sem preço nem estoque, até as keys serem cadastradas pelo painel.
 
 ## Configurar o Supabase
 
@@ -38,6 +39,7 @@ No projeto da Vercel: Settings → Environment Variables (Production e Preview):
 | `MERCADOPAGO_WEBHOOK_SECRET` | Segredo de assinatura do webhook do Mercado Pago |
 | `SITE_URL` | URL pública da loja, sem barra no final (ex.: `https://theus-systems.vercel.app`) |
 | `CORS_ALLOWED_ORIGIN` | Opcional; origem permitida nas APIs |
+| `ADMIN_TOKEN` | Token do painel admin (valor escolhido por você; nunca pelo chat) |
 
 Não é necessária chave pública/anon do Supabase nem public key do Mercado Pago neste fluxo (Checkout Pro redireciona para o Mercado Pago). Depois de salvar variáveis, faça um novo deploy para valerem.
 
@@ -51,11 +53,13 @@ Não é necessária chave pública/anon do Supabase nem public key do Mercado Pa
 
 No checkout o cliente informa o ID do servidor (guild) do Discord. Quando o webhook confirma pagamento aprovado de um pedido com o Bot de Ticket, a tabela `bot_licenses` ganha/renova 30 dias para aquela guild (somando ao vencimento futuro, se houver). O bot vendável precisa ler essa tabela (ou você ativa manualmente com `/licenca ativar` até ligar a leitura automática). Pagamento pendente/recusado não ativa nada; reembolso/chargeback marca o pedido sem renovar.
 
-## Trocar preço e produtos
+## Trocar preço e produtos (painel admin)
 
-- Preço do bot: tabela `products` no Supabase, coluna `price_cents` (1290 = R$ 12,90). O checkout sempre usa o preço do banco.
-- Novo produto com checkout: insira em `products` com `checkout_enabled = true` e `price_cents` preenchido. Sob consulta: `checkout_enabled = false` e `price_cents` nulo.
-- O catálogo reserva em `lib/fallback-products.js` e o texto do site só servem de exibição quando o banco não responde; mantenha o preço igual ao do banco para não confundir.
+1. Na Vercel, em Settings → Environment Variables, crie `ADMIN_TOKEN` com um valor longo e aleatório escolhido por você (nunca envie esse valor pelo chat) e faça um novo deploy.
+2. Abra `https://SEU-DOMINIO/admin.html`, cole o token e gerencie os produtos: nome, slug, categoria (inclui Keys de Jogos), preço em reais (vazio = sob consulta), cobrança, estoque (vazio = não controlar; 0 = esgotado no site), ordem, ativo/inativo e compra pelo site.
+3. Sem `ADMIN_TOKEN` configurado, o painel avisa que ainda não foi ativado e nada pode ser alterado por ele.
+
+O checkout sempre usa o preço do banco. O catálogo reserva em `lib/fallback-products.js` e o texto do site só servem de exibição quando o banco não responde; mantenha o preço igual ao do banco para não confundir.
 
 ## Rodar testes
 

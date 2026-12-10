@@ -22,6 +22,7 @@
   <nav class="main-nav" aria-label="Navegação principal">
     <a href="#catalogo">Produtos</a>
     <a href="#bot">Bot de Ticket</a>
+    <a href="#keys">Keys</a>
     <a href="#como-funciona">Como funciona</a>
     <a href="#faq">Dúvidas</a>
   </nav>
@@ -42,6 +43,7 @@
       <button type="button" class="category-link is-active" data-filter="todos"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span> Todos os produtos</button>
       <button type="button" class="category-link" data-filter="bots"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg></span> Bots de Discord</button>
       <button type="button" class="category-link" data-filter="fivem"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 5 5c0 2.2-1.8 4-4 4-1.2 0-2.3-.5-3-1.4H9C8.3 16.5 7.2 17 6 17a4 4 0 0 1-4-4 5 5 0 0 1 5-5Z"/><path d="M7 11v4M5 13h4"/><circle cx="16.5" cy="11.5" r=".6"/><circle cx="18.5" cy="14" r=".6"/></svg></span> FiveM</button>
+      <button type="button" class="category-link" data-filter="keys"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M17 6l3 3M14.5 8.5l2.5 2.5"/></svg></span> Keys de Jogos <em class="soon-tag">em breve</em></button>
       <button type="button" class="category-link" data-filter="seguranca"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span> Sistemas</button>
     </nav>
     <section class="community-card" aria-label="Comunidade no Discord">
@@ -126,6 +128,7 @@
         <button type="button" class="chip is-active" data-filter="todos">Todos</button>
         <button type="button" class="chip" data-filter="bots">Bots Discord</button>
         <button type="button" class="chip" data-filter="fivem">FiveM</button>
+        <button type="button" class="chip" data-filter="keys">Keys de Jogos</button>
         <button type="button" class="chip" data-filter="seguranca">Segurança</button>
       </div>
     </div>
@@ -136,6 +139,29 @@
       <h3>Nenhum produto encontrado</h3>
       <p>Tente outra busca ou limpe o filtro selecionado.</p>
       <button class="btn btn-ghost" type="button" id="clear-filters">Limpar busca e filtros</button>
+    </div>
+  </section>
+
+  <!-- KEYS EM BREVE -->
+  <section class="section-shell" id="keys">
+    <div class="keys-soon reveal">
+      <div class="keys-soon-copy">
+        <p class="eyebrow">Em breve</p>
+        <h2>Keys aleatórias de jogos</h2>
+        <p>Estamos preparando uma categoria de keys aleatórias de jogos para a loja. Ainda não há keys à venda nem estoque disponível — quando lançar, os produtos aparecem aqui no catálogo com preço e condições claras antes da compra.</p>
+        <ul class="keys-points">
+          <li>Sem venda antecipada: nada é cobrado enquanto estiver “em breve”.</li>
+          <li>Quer ser avisado no lançamento? Abra um ticket e deixe seu interesse registrado.</li>
+        </ul>
+        <button class="btn btn-primary" type="button" data-ticket-interest="Keys aleatórias de jogos (em breve)">Registrar interesse no Discord</button>
+        <p class="form-hint">Ao clicar, copiamos um resumo pronto e abrimos o Discord — é só colar no ticket.</p>
+      </div>
+      <div class="keys-soon-visual" aria-hidden="true">
+        <span class="keys-badge">EM BREVE</span>
+        <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M17 6l3 3M14.5 8.5l2.5 2.5"/></svg>
+        <strong>Keys de Jogos</strong>
+        <small>Categoria em preparação</small>
+      </div>
     </div>
   </section>
 
@@ -189,6 +215,33 @@
         <p>Cada servidor tem sua própria licença e configuração, para o sistema acompanhar o jeito que a sua comunidade funciona.</p>
       </article>
     </div>
+
+    <div class="bot-detail reveal">
+      <div class="bot-detail-head">
+        <h3>Recursos do Bot de Ticket</h3>
+        <p>Os mockups desta página são ilustrações do painel. Os recursos abaixo são os que o bot já oferece:</p>
+      </div>
+      <ul class="feature-grid">
+        <li><strong>Painel com categorias</strong><span>Compra, orçamento, suporte, pós-venda e dúvida em um menu só.</span></li>
+        <li><strong>Canais privados</strong><span>Cada atendimento em um canal próprio, com assumir (claim) e fechar.</span></li>
+        <li><strong>Transcript completo</strong><span>Registro da conversa ao fechar, incluindo mensagens editadas e apagadas.</span></li>
+        <li><strong>Ranking da staff</strong><span>Acompanhamento de quem mais atende e fecha tickets.</span></li>
+        <li><strong>Bloqueio de links</strong><span>Links indevidos barrados dentro dos tickets.</span></li>
+        <li><strong>Canal de voz do ticket</strong><span>Voz vinculada ao atendimento quando precisar falar ao vivo.</span></li>
+        <li><strong>Avisos automáticos</strong><span>Alerta de ticket parado por inatividade e de staff ausente.</span></li>
+        <li><strong>Licença por servidor</strong><span>Configuração própria e licença mensal vinculada à sua guild.</span></li>
+      </ul>
+      <div class="activation">
+        <h3>Como ativa, passo a passo</h3>
+        <ol class="activation-steps">
+          <li><strong>Escolha e abra o pedido</strong><span>Adicione o bot ao carrinho ou clique em comprar por ticket — o resumo do pedido é copiado para você colar no Discord.</span></li>
+          <li><strong>Informe os IDs</strong><span>Seu ID de usuário e o ID do servidor (guild) que vai receber a licença.</span></li>
+          <li><strong>Confirme o pagamento</strong><span>Hoje a compra é fechada por ticket no Discord. O pagamento online pelo site só entra quando for ativado — até lá, nada é cobrado por aqui.</span></li>
+          <li><strong>Licença ativada e painel configurado</strong><span>Após a confirmação, a licença mensal é ativada para o seu servidor e o painel é configurado do seu jeito. Para renovar, é só pedir pelo ticket informando o servidor.</span></li>
+        </ol>
+        <button class="btn btn-dark" type="button" data-ticket-product="bot-ticket-theus-systems">Comprar o bot por ticket</button>
+      </div>
+    </div>
   </section>
 
   <!-- COMO FUNCIONA (sticky empilhado) -->
@@ -225,7 +278,7 @@
       <article class="way-card">
         <h3>Comprar pelo Discord</h3>
         <ul><li>Abra um ticket e fale com a loja</li><li>Ideal para produtos sob consulta</li><li>Tire dúvidas antes de fechar</li></ul>
-        <a class="btn btn-dark" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Abrir o Discord</a>
+        <button class="btn btn-dark" type="button" data-ticket-general>Abrir ticket no Discord</button>
       </article>
     </div>
   </section>
@@ -242,6 +295,11 @@
       <details><summary>Posso comprar pelo Discord em vez do site?</summary><p>Sim. Abra um ticket no nosso Discord e conclua a compra por lá. Essa também é a forma de pedir os produtos sob consulta.</p></details>
       <details><summary>O que significa “sob consulta”?</summary><p>Significa que o valor depende da necessidade do seu servidor. Abra um ticket no Discord, explique o que precisa e receba a proposta antes de fechar.</p></details>
       <details><summary>E se o pagamento online ainda não estiver disponível?</summary><p>Se o site mostrar que o pagamento online ainda não foi ativado, nenhum valor é cobrado por aqui. Nesse caso, conclua a compra abrindo um ticket no Discord.</p></details>
+      <details><summary>Qual é o prazo de entrega/ativação?</summary><p>A ativação acontece depois da confirmação do pagamento, vinculada ao servidor informado. Como hoje a compra é fechada por ticket no Discord, o prazo é combinado no atendimento — nada é ativado antes da confirmação, e você acompanha tudo pelo ticket.</p></details>
+      <details><summary>Como funciona o suporte?</summary><p>O suporte é feito por ticket no Discord oficial da loja. Ao abrir o ticket, informe o produto, o servidor licenciado e, se tiver, o número do pedido — isso agiliza a verificação.</p></details>
+      <details><summary>Como renovo a licença do bot?</summary><p>A licença é mensal por servidor. Para renovar, abra um ticket no Discord informando o ID do servidor: após a confirmação do pagamento da renovação, o período é estendido para a mesma guild, sem trocar a configuração.</p></details>
+      <details><summary>As keys de jogos já estão à venda?</summary><p>Ainda não. A categoria de keys aleatórias está em preparação e aparece no site como “em breve”, sem preço e sem estoque. Quando lançar, as keys entram no catálogo com as condições de compra e entrega descritas antes do pagamento.</p></details>
+      <details><summary>E se uma key não funcionar?</summary><p>Não compartilhe a key com ninguém e abra um ticket no Discord informando o número do pedido e o erro que apareceu ao resgatar. A loja verifica o caso pelo registro da compra e orienta a solução — troca ou outra medida conforme os termos da loja e a comprovação do problema.</p></details>
     </div>
   </section>
 
@@ -266,7 +324,8 @@
     </div>
     <nav aria-label="Links do rodapé">
       <a href="#catalogo">Catálogo</a>
-      <a href="#como-funciona">Como funciona</a>
+      <a href="#keys">Keys</a>
+    <a href="#como-funciona">Como funciona</a>
       <a href="termos.html">Termos de uso</a>
       <a href="privacidade.html">Privacidade</a>
       <a href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Discord</a>
@@ -320,7 +379,8 @@
         <button class="btn btn-primary btn-block btn-large" type="submit" id="checkout-submit">Pagar pelo site</button>
         <p class="form-hint center">Ao continuar, você concorda com os <a href="termos.html">Termos de uso</a> e a <a href="privacidade.html">Política de privacidade</a>.</p>
         <div class="or-divider"><span>ou</span></div>
-        <a class="btn btn-dark btn-block" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Comprar por ticket no Discord</a>
+        <button class="btn btn-dark btn-block" type="button" data-ticket-cart>Comprar por ticket no Discord</button>
+        <p class="form-hint center">Copiamos o resumo do pedido e abrimos o Discord para você colar no ticket.</p>
       </form>
     </div>
   </aside>
