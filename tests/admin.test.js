@@ -4,6 +4,7 @@ import test from 'node:test';
 import adminHandler from '../api/admin.js';
 import {
   isAdminAuthorized,
+  toAdminOrders,
   toAdminProduct,
   toProductRow,
   validateProductInput,
@@ -166,3 +167,19 @@ test(
     assert.equal(res.payload.code, 'service_not_configured');
   }),
 );
+
+test('pedidos do admin não expõem dados pessoais', () => {
+  const orders = [{
+    id: 'aaaaaa11-2222-3333-4444-555555555555', status: 'pending',
+    ticket_type: 'compra', ticket_status: 'open', total_cents: 1290,
+    customer_name: 'Nome', customer_email: 'x@exemplo.com',
+    discord_user_id: '123', discord_channel_id: '456', created_at: '2026-12-10T00:00:00Z',
+  }];
+  const items = [{ order_id: orders[0].id, product_name: 'Bot', quantity: 1 }];
+  const out = toAdminOrders(orders, items);
+  assert.equal(out[0].order_code, 'TS-AAAAAA');
+  assert.equal(out[0].items[0].product_name, 'Bot');
+  for (const key of ['customer_name', 'customer_email', 'discord_user_id', 'discord_channel_id']) {
+    assert.equal(key in out[0], false);
+  }
+});

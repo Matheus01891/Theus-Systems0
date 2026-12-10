@@ -108,7 +108,7 @@ test('POST /api/order-status sem Supabase configurado responde 503', async () =>
   }
 });
 
-import { publicAccountHistory } from '../lib/ticket.js';
+import { publicAccountHistory, publicAccountLicenses } from '../lib/ticket.js';
 test('histórico da conta agrupa itens por pedido sem dados pessoais', () => {
   const orders = [
     { id: 'aaaaaa11-2222-3333-4444-555555555555', status: 'pending', ticket_type: 'compra', ticket_status: 'open', total_cents: 1290, customer_email: 'x@exemplo.com', discord_user_id: '123' },
@@ -121,4 +121,19 @@ test('histórico da conta agrupa itens por pedido sem dados pessoais', () => {
   assert.deepEqual(history[1].items, []);
   assert.equal('customer_email' in history[0], false);
   assert.equal('discord_user_id' in history[0], false);
+});
+
+test('licenças da conta só incluem as ligadas aos pedidos dela', () => {
+  const orders = [{ id: 'order-1', guild_id: '111' }];
+  const licenses = [
+    { guild_id: '111', status: 'active', expires_at: '2999-01-01T00:00:00Z', last_order_id: null, discord_user_id: '9' },
+    { guild_id: '222', status: 'active', expires_at: '2999-01-01T00:00:00Z', last_order_id: 'order-1' },
+    { guild_id: '333', status: 'active', expires_at: '2999-01-01T00:00:00Z', last_order_id: 'outro' },
+    { guild_id: '111', status: 'active', expires_at: '2000-01-01T00:00:00Z', last_order_id: null },
+  ];
+  const out = publicAccountLicenses(licenses, orders, Date.parse('2026-12-10T00:00:00Z'));
+  assert.equal(out.length, 3);
+  assert.equal(out[2].status, 'expired');
+  assert.equal('discord_user_id' in out[0], false);
+  assert.equal('last_order_id' in out[0], false);
 });

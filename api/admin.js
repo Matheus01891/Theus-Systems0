@@ -1,7 +1,10 @@
 // /api/admin — CRUD de produtos para o painel (admin.html).
 // Protegido pela variável ADMIN_TOKEN (header x-admin-token, nunca na URL).
 // Sem ADMIN_TOKEN configurado, responde que o painel não foi ativado.
-import { isAdminAuthorized, toAdminProduct, toProductRow, validateProductInput } from '../lib/admin.js';
+import {
+  isAdminAuthorized, toAdminOrders, toAdminProduct, toProductRow,
+  validateProductInput,
+} from '../lib/admin.js';
 import { getConfig } from '../lib/config.js';
 import { getQuery, guardMethod, readJsonBody, sendError, sendJson } from '../lib/http.js';
 import {
@@ -10,6 +13,8 @@ import {
   getProductByIdAdmin,
   insertProduct,
   listAllProductsAdmin,
+  listOrderItemsForOrders,
+  listRecentOrdersAdmin,
   updateProduct,
 } from '../lib/supabase.js';
 
@@ -36,6 +41,11 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (req.method === 'GET' && getQuery(req).view === 'orders') {
+      const orders = await listRecentOrdersAdmin(config);
+      const items = await listOrderItemsForOrders(config, (orders || []).map((o) => o.id));
+      return sendJson(res, 200, { orders: toAdminOrders(orders, items) });
+    }
     if (req.method === 'GET') {
       const rows = await listAllProductsAdmin(config);
       return sendJson(res, 200, { products: (rows || []).map(toAdminProduct) });

@@ -20,9 +20,10 @@ import {
 import {
   SupabaseError, deleteCustomerSessionByTokenHash, getCustomerByEmail,
   getCustomerById, getCustomerSessionByTokenHash, insertCustomer,
-  insertCustomerSession, listOrderItemsForOrders, listOrdersByCustomer,
+  insertCustomerSession, listBotLicensesForAccount, listOrderItemsForOrders,
+  listOrdersByCustomer,
 } from '../lib/supabase.js';
-import { publicAccountHistory } from '../lib/ticket.js';
+import { publicAccountHistory, publicAccountLicenses } from '../lib/ticket.js';
 
 const ACCOUNTS_NOT_READY =
   'As contas ainda estão sendo ativadas na loja. Tente de novo em breve — ' +
@@ -70,7 +71,13 @@ export default async function handler(req, res) {
         if (!customer) return sendError(res, 401, 'Entre na sua conta para ver seu histórico.', 'unauthorized');
         const orders = await listOrdersByCustomer(config, customer.id);
         const items = await listOrderItemsForOrders(config, orders.map((o) => o.id));
-        return sendJson(res, 200, { orders: publicAccountHistory(orders, items) });
+        const licenses = await listBotLicensesForAccount(
+          config, orders.map((o) => o.guild_id), orders.map((o) => o.id),
+        ).catch(() => []);
+        return sendJson(res, 200, {
+          orders: publicAccountHistory(orders, items),
+          licenses: publicAccountLicenses(licenses, orders),
+        });
       } catch {
         return sendError(res, 502, 'Não foi possível carregar seu histórico agora.', 'history_unavailable');
       }

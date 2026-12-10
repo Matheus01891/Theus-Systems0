@@ -75,6 +75,35 @@
     }).join("");
   }
 
+  var orders = [];
+  var TICKET_LABELS = { awaiting_bot: "aguardando ticket", open: "ticket aberto", closed: "ticket fechado" };
+  function renderOrders() {
+    var box = $("#admin-order-list");
+    if (!orders.length) {
+      box.innerHTML = '<p class="form-hint">Nenhum pedido registrado ainda.</p>';
+      return;
+    }
+    box.innerHTML = orders.map(function (o) {
+      var when = o.created_at ? new Date(o.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+      var items = (o.items || []).map(function (i) { return i.product_name + " x" + i.quantity; }).join(", ");
+      return '<article class="admin-product"><div><h4>' + escapeHtml(o.order_code) + "</h4>" +
+        '<p class="admin-meta">' +
+        escapeHtml(o.ticket_type === "suporte" ? "Suporte" : o.ticket_type === "compra" ? "Compra" : "Pedido") +
+        " · " + escapeHtml(o.status || "") +
+        (o.ticket_status ? " · " + escapeHtml(TICKET_LABELS[o.ticket_status] || o.ticket_status) : "") +
+        " · " + escapeHtml(formatPrice(o.total_cents)) +
+        (when ? " · " + escapeHtml(when) : "") +
+        (items ? "<br>" + escapeHtml(items) : "") +
+        "</p></div></article>";
+    }).join("");
+  }
+  function loadOrders() {
+    return api("GET", "/api/admin?view=orders").then(function (data) {
+      orders = Array.isArray(data.orders) ? data.orders : [];
+      renderOrders();
+    });
+  }
+
   function loadProducts() {
     return api("GET", "/api/admin").then(function (data) {
       products = Array.isArray(data.products) ? data.products : [];
@@ -178,6 +207,8 @@
       button.disabled = true;
       button.textContent = "Carregando…";
       loadProducts().then(function () {
+        return loadOrders().catch(function (err) { showError("#orders-error", err.message); });
+      }).then(function () {
         $("#admin-login").hidden = true;
         $("#admin-area").hidden = false;
       }).catch(function (err) {
@@ -196,6 +227,10 @@
       $("#editor-card").hidden = true;
       $("#admin-login").hidden = false;
       $("#token-form").reset();
+    });
+    $("#refresh-orders").addEventListener("click", function () {
+      showError("#orders-error", "");
+      loadOrders().catch(function (err) { showError("#orders-error", err.message); });
     });
     $("#refresh-products").addEventListener("click", function () {
       showError("#list-error", "");
