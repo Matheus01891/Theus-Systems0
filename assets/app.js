@@ -11,7 +11,8 @@
   var ICONS = {
     ticket: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>',
     panel: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 15h4M8 12.5h7"/></svg>',
-    shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>'
+    shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+    key: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M17 6l3 3M14.5 8.5l2.5 2.5"/></svg>'
   };
 
   var FALLBACK_PRODUCTS = [
@@ -26,10 +27,12 @@
       period: "/mês",
       description: "Atendimento organizado no seu Discord: painel de tickets para compra, orçamento, suporte e dúvidas, com canais privados para cada atendimento.",
       features: [
-        "Painel de tickets com categorias de atendimento",
-        "Canais privados por ticket, com assumir e fechar",
-        "Licença mensal vinculada ao seu servidor",
-        "Configuração própria para cada servidor"
+        "Painel com categorias: compra, orçamento, suporte, pós-venda e dúvida",
+        "Canais privados por ticket, com assumir (claim) e fechar",
+        "Transcript incluindo mensagens editadas e apagadas",
+        "Ranking da staff e avisos de ticket parado/staff ausente",
+        "Bloqueio de links e canal de voz vinculado ao ticket",
+        "Licença mensal vinculada ao seu servidor, com configuração própria"
       ]
     },
     {
@@ -143,6 +146,68 @@
     toastTimer = window.setTimeout(function () { toast.hidden = true; }, 3200);
   }
 
+  /* ---------- ticket direto: copia resumo e abre o Discord ---------- */
+  function copyText(text) {
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, fallback);
+    }
+    return Promise.resolve(fallback());
+  }
+
+  function openTicketWithSummary(summary) {
+    var win = window.open(DISCORD_URL, "_blank", "noopener");
+    copyText(summary).then(function (copied) {
+      showToast(copied
+        ? "Resumo copiado! Cole no ticket do Discord."
+        : "Discord aberto. Descreva seu pedido no ticket.");
+      if (!win) window.location.href = DISCORD_URL;
+    });
+  }
+
+  function productSummary(p) {
+    var price = p.priceCents == null ? "Sob consulta" : formatPrice(p.priceCents) + (p.period || "");
+    return "Olá! Quero comprar pela Theus Systems:\n" +
+      "Produto: " + p.name + "\n" +
+      "Categoria: " + p.categoryLabel + "\n" +
+      "Valor no site: " + price + "\n" +
+      "Pode me passar os próximos passos?";
+  }
+
+  function cartSummary() {
+    var lines = ["Olá! Quero comprar pela Theus Systems:"];
+    cart.forEach(function (i) {
+      var p = productById(i.id);
+      if (!p) return;
+      lines.push("- " + p.name + " x" + i.quantity + " — " + formatPrice(p.priceCents * i.quantity) + (p.period || ""));
+    });
+    lines.push("Total no site: " + formatPrice(cartTotalCents()));
+    var form = $("#checkout-form");
+    if (form && !form.hidden) {
+      var name = form.elements.name.value.trim();
+      var userId = form.elements.discord_user_id.value.trim();
+      var guildId = form.elements.guild_id.value.trim();
+      if (name) lines.push("Nome: " + name);
+      if (userId) lines.push("Meu ID do Discord: " + userId);
+      if (guildId) lines.push("ID do servidor (guild): " + guildId);
+    }
+    lines.push("Pode me passar os próximos passos?");
+    return lines.join("\n");
+  }
+
   /* ---------- catálogo ---------- */
   function visibleProducts() {
     var term = searchTerm.trim().toLowerCase();
@@ -154,17 +219,23 @@
   }
 
   function productCard(p) {
-    var buyable = p.priceCents != null;
-    var action = buyable
-      ? '<button class="btn btn-primary" type="button" data-add="' + escapeHtml(p.id) + '">Adicionar</button>'
-      : '<a class="btn btn-dark" href="' + DISCORD_URL + '" target="_blank" rel="noopener noreferrer">Pedir por ticket</a>';
+    var soldOut = p.stock != null && p.stock <= 0;
+    var buyable = p.priceCents != null && !soldOut;
+    var action = soldOut
+      ? '<button class="btn btn-dark" type="button" data-ticket-product="' + escapeHtml(p.id) + '">Avise-me no ticket</button>'
+      : buyable
+        ? '<button class="btn btn-primary" type="button" data-add="' + escapeHtml(p.id) + '">Adicionar</button>'
+        : '<button class="btn btn-dark" type="button" data-ticket-product="' + escapeHtml(p.id) + '">Pedir por ticket</button>';
+    var stockLabel = soldOut
+      ? '<span class="stock-label is-out">Esgotado no momento</span>'
+      : (p.stock != null ? '<span class="stock-label">Estoque: ' + p.stock + "</span>" : "");
     return '<article class="product-card" data-tilt>' +
       '<div class="product-top"><span class="product-icon">' + (ICONS[p.icon] || ICONS.panel) + '</span>' +
       '<span class="product-badge">' + escapeHtml(p.badge || p.categoryLabel) + "</span></div>" +
       "<h3>" + escapeHtml(p.name) + "</h3>" +
       '<p class="product-desc">' + escapeHtml(p.description) + "</p>" +
       '<ul class="product-features">' + p.features.slice(0, 3).map(function (f) { return "<li>" + escapeHtml(f) + "</li>"; }).join("") + "</ul>" +
-      '<div class="product-foot"><div class="product-price' + (buyable ? "" : " consult") + '">' + priceLabel(p) + "</div>" +
+      '<div class="product-foot"><div class="product-price' + (buyable ? "" : " consult") + '">' + priceLabel(p) + "</div>" + stockLabel +
       '<div class="product-actions"><button class="btn btn-ghost" type="button" data-details="' + escapeHtml(p.id) + '">Detalhes</button>' + action + "</div></div>" +
       "</article>";
   }
@@ -173,6 +244,19 @@
     var grid = $("#product-grid");
     if (!grid) return;
     var list = visibleProducts();
+    if (!list.length && activeFilter === "keys" && !searchTerm.trim()) {
+      grid.innerHTML = '<article class="product-card keys-card">' +
+        '<div class="product-top"><span class="product-icon">' + ICONS.key + '</span>' +
+        '<span class="product-badge">Em breve</span></div>' +
+        "<h3>Keys aleatórias de jogos</h3>" +
+        '<p class="product-desc">Categoria em preparação: ainda não há keys à venda nem estoque disponível. Quando lançar, os produtos aparecem aqui com preço e condições claras.</p>' +
+        '<div class="product-foot"><div class="product-price consult">Em breve</div>' +
+        '<div class="product-actions"><button class="btn btn-dark" type="button" data-ticket-interest="Keys aleatórias de jogos (em breve)">Registrar interesse</button></div></div></article>';
+      $("#empty-state").hidden = true;
+      $("#catalog-status").textContent = "Keys de jogos: em breve, ainda sem produtos à venda.";
+      bindTilt(grid);
+      return;
+    }
     grid.innerHTML = list.map(productCard).join("");
     $("#empty-state").hidden = list.length > 0;
     $("#catalog-status").textContent = list.length === 1
@@ -254,22 +338,25 @@
     var overlay = $("#product-modal");
     if (!p || !overlay) return;
     lastFocused = document.activeElement;
-    var buyable = p.priceCents != null;
+    var soldOut = p.stock != null && p.stock <= 0;
+    var buyable = p.priceCents != null && !soldOut;
     $("#modal-content").innerHTML =
       '<span class="product-icon">' + (ICONS[p.icon] || ICONS.panel) + "</span>" +
       '<h2 id="modal-title">' + escapeHtml(p.name) + "</h2>" +
       '<span class="product-badge">' + escapeHtml(p.categoryLabel) + "</span>" +
       '<p class="product-desc" style="margin-top:14px">' + escapeHtml(p.description) + "</p>" +
       '<ul class="product-features">' + p.features.map(function (f) { return "<li>" + escapeHtml(f) + "</li>"; }).join("") + "</ul>" +
-      '<p class="form-hint">' + (buyable
-        ? "Licença mensal por servidor. A ativação acontece após a confirmação do pagamento, para o servidor informado no checkout."
-        : "Produto sob consulta: o valor depende da necessidade do seu servidor. Abra um ticket no Discord para receber a proposta.") + "</p>" +
+      '<p class="form-hint">' + (soldOut
+        ? "Este produto está esgotado no momento. Abra um ticket para registrar interesse e ser avisado quando voltar."
+        : buyable
+          ? "Licença mensal por servidor. A ativação acontece após a confirmação do pagamento, para o servidor informado no checkout."
+          : "Produto sob consulta: o valor depende da necessidade do seu servidor. Abra um ticket no Discord para receber a proposta.") + "</p>" +
       '<div class="modal-price">' + priceLabel(p) + "</div>" +
       '<div class="modal-actions">' +
       (buyable
         ? '<button class="btn btn-primary" type="button" data-add="' + escapeHtml(p.id) + '">Adicionar ao carrinho</button>'
         : "") +
-      '<a class="btn ' + (buyable ? "btn-ghost" : "btn-dark") + '" href="' + DISCORD_URL + '" target="_blank" rel="noopener noreferrer">Comprar por ticket no Discord</a>' +
+      '<button class="btn ' + (buyable ? "btn-ghost" : "btn-dark") + '" type="button" data-ticket-product="' + escapeHtml(p.id) + '">Comprar por ticket no Discord</button>' +
       "</div>";
     overlay.hidden = false;
     document.body.style.overflow = "hidden";
@@ -332,7 +419,7 @@
     notice.innerHTML = "<strong>Pagamento online ainda não ativado</strong>" +
       "No momento não é possível concluir o pagamento pelo site e nenhum valor foi cobrado. " +
       "Para comprar agora, abra um ticket no nosso Discord e finalize por lá." +
-      '<a class="btn btn-dark btn-block" href="' + DISCORD_URL + '" target="_blank" rel="noopener noreferrer">Abrir ticket no Discord</a>';
+      '<button class="btn btn-dark btn-block" type="button" data-ticket-cart>Abrir ticket com o resumo copiado</button>';
     notice.hidden = false;
   }
 
@@ -424,17 +511,19 @@
     var known = null;
     FALLBACK_PRODUCTS.forEach(function (p) { if (p.id === id) known = p; });
     var category = raw.category || (known && known.category) || "bots";
-    var labels = { bots: "Bots Discord", fivem: "FiveM", seguranca: "Segurança" };
+    var labels = { bots: "Bots Discord", fivem: "FiveM", seguranca: "Segurança", keys: "Keys de Jogos" };
     return {
       id: String(id),
       name: String(name),
       category: category,
       categoryLabel: raw.category_label || labels[category] || (known && known.categoryLabel) || "Produto",
       badge: raw.badge || (priceCents == null ? "Sob consulta" : (known && known.badge) || "Disponível"),
-      icon: raw.icon || (known && known.icon) || "panel",
+      icon: raw.icon || (known && known.icon) || (category === "keys" ? "key" : "panel"),
       priceCents: priceCents,
       period: raw.period || (known && known.period) || (priceCents != null ? "/mês" : ""),
       description: raw.description || (known && known.description) || "",
+      stock: typeof raw.stock === "number" ? raw.stock
+        : (raw.metadata && typeof raw.metadata.stock === "number" ? raw.metadata.stock : null),
       features: Array.isArray(raw.features) && raw.features.length ? raw.features.map(String) : (known ? known.features : [])
     };
   }
@@ -608,6 +697,26 @@
     $("#checkout-form").addEventListener("submit", submitCheckout);
 
     document.addEventListener("click", function (ev) {
+      var ticketProduct = ev.target.closest("[data-ticket-product]");
+      if (ticketProduct) {
+        var tp = productById(ticketProduct.getAttribute("data-ticket-product"));
+        openTicketWithSummary(tp ? productSummary(tp) : "Olá! Quero comprar pela Theus Systems. Pode me passar os próximos passos?");
+        return;
+      }
+      if (ev.target.closest("[data-ticket-cart]")) {
+        openTicketWithSummary(cart.length ? cartSummary() : "Olá! Quero comprar pela Theus Systems. Pode me passar os próximos passos?");
+        return;
+      }
+      var ticketInterest = ev.target.closest("[data-ticket-interest]");
+      if (ticketInterest) {
+        openTicketWithSummary("Olá! Tenho interesse em: " + ticketInterest.getAttribute("data-ticket-interest") +
+          ".\nSei que ainda está em breve e sem venda. Pode me avisar quando lançar?");
+        return;
+      }
+      if (ev.target.closest("[data-ticket-general]")) {
+        openTicketWithSummary("Olá! Vim pelo site da Theus Systems e quero falar sobre um produto. Pode me ajudar?");
+        return;
+      }
       var add = ev.target.closest("[data-add]");
       if (add) { addToCart(add.getAttribute("data-add"), false); return; }
       var addOpen = ev.target.closest("[data-add-to-cart]");

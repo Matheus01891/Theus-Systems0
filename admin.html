@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel — Theus Systems</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Theus Systems — voltar para a loja">
+    <img class="brand-mark" src="assets/logo-mark.svg" alt="" width="44" height="44">
+    <span class="brand-text">THEUS<em>SYSTEMS</em></span>
+  </a>
+  <div class="header-actions"><a class="btn btn-ghost btn-small" href="index.html">Ver a loja</a></div>
+</header>
+
+<main class="section-shell admin-shell">
+  <div class="section-head">
+    <p class="eyebrow">Painel da loja</p>
+    <h2>Produtos, preços e estoque</h2>
+    <p>Cadastre e edite produtos sem mexer no banco na mão. O token do painel é o valor da variável <strong>ADMIN_TOKEN</strong> configurada na Vercel — ele fica só nesta aba, nunca é salvo no site.</p>
+  </div>
+
+  <section class="admin-card" id="admin-login">
+    <h3>Entrar no painel</h3>
+    <form id="token-form">
+      <label>Token do painel (ADMIN_TOKEN)
+        <input name="token" type="password" autocomplete="current-password" required placeholder="Cole o token que você criou na Vercel">
+      </label>
+      <p class="form-error" id="login-error" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="login-submit">Entrar e carregar produtos</button>
+      <p class="form-hint">Se aparecer “painel ainda não ativado”, crie a variável ADMIN_TOKEN nas configurações do projeto na Vercel, faça um novo deploy e volte aqui.</p>
+    </form>
+  </section>
+
+  <div id="admin-area" hidden>
+    <section class="admin-card">
+      <div class="admin-card-head">
+        <h3>Produtos cadastrados</h3>
+        <div class="admin-head-actions">
+          <button class="btn btn-ghost btn-small" type="button" id="refresh-products">Atualizar lista</button>
+          <button class="btn btn-primary btn-small" type="button" id="new-product">Novo produto</button>
+          <button class="btn btn-ghost btn-small" type="button" id="logout">Sair</button>
+        </div>
+      </div>
+      <p class="form-error" id="list-error" role="alert" hidden></p>
+      <div id="admin-product-list" class="admin-product-list"></div>
+    </section>
+
+    <section class="admin-card" id="editor-card" hidden>
+      <h3 id="editor-title">Novo produto</h3>
+      <form id="product-form" novalidate>
+        <input type="hidden" name="id">
+        <div class="admin-grid">
+          <label>Nome do produto
+            <input name="name" type="text" required maxlength="120" placeholder="Ex.: Key Aleatória Steam">
+          </label>
+          <label>Slug (endereço interno, sem espaços)
+            <input name="slug" type="text" required maxlength="80" placeholder="ex.: key-aleatoria-steam" autocomplete="off">
+            <small>Letras minúsculas, números e hífens. Não repita o slug de outro produto.</small>
+          </label>
+          <label>Categoria
+            <select name="category">
+              <option value="bots">Bots Discord</option>
+              <option value="keys">Keys de Jogos</option>
+              <option value="fivem">FiveM</option>
+              <option value="seguranca">Segurança</option>
+              <option value="outros">Outros</option>
+            </select>
+          </label>
+          <label>Preço (R$)
+            <input name="price" type="text" inputmode="decimal" placeholder="Ex.: 12,90">
+            <small>Deixe vazio para “sob consulta” (sem preço no site).</small>
+          </label>
+          <label>Cobrança
+            <select name="billing_period">
+              <option value="monthly">Mensal (/mês)</option>
+              <option value="one_time">Pagamento único</option>
+              <option value="quote">Sob consulta</option>
+            </select>
+          </label>
+          <label>Estoque
+            <input name="stock" type="number" min="0" step="1" placeholder="Vazio = não controlar">
+            <small>0 mostra “esgotado” no site. Vazio não mostra estoque.</small>
+          </label>
+          <label>Ordem no catálogo
+            <input name="sort_order" type="number" step="1" value="0">
+            <small>Número menor aparece primeiro.</small>
+          </label>
+        </div>
+        <label class="admin-description">Descrição
+          <textarea name="description" rows="3" maxlength="2000" placeholder="Descreva o produto como ele deve aparecer no site"></textarea>
+        </label>
+        <div class="admin-checks">
+          <label><input type="checkbox" name="is_active" checked> Produto ativo (visível no site)</label>
+          <label><input type="checkbox" name="checkout_enabled"> Permitir compra pelo site (exige preço; vale quando o pagamento online for ativado)</label>
+        </div>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <p class="admin-success" id="form-success" role="status" hidden></p>
+        <div class="admin-form-actions">
+          <button class="btn btn-primary" type="submit" id="save-product">Salvar produto</button>
+          <button class="btn btn-ghost" type="button" id="cancel-edit">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p class="footer-note section-shell">Painel interno da Theus Systems. Não compartilhe o token do painel.</p>
+</footer>
+
+<script src="assets/admin.js" defer></script>
+</body>
+</html>
