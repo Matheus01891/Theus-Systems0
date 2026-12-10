@@ -20,7 +20,7 @@
 <main class="section-shell admin-shell">
   <div class="section-head">
     <p class="eyebrow">Painel da loja</p>
-    <h2>Produtos, preços e estoque</h2>
+    <h2>Produtos, preços, estoque e pedidos</h2>
     <p>Cadastre e edite produtos sem mexer no banco na mão. O token do painel é o valor da variável <strong>ADMIN_TOKEN</strong> configurada na Vercel — ele fica só nesta aba, nunca é salvo no site.</p>
   </div>
 
@@ -48,6 +48,15 @@
       </div>
       <p class="form-error" id="list-error" role="alert" hidden></p>
       <div id="admin-product-list" class="admin-product-list"></div>
+    </section>
+
+    <section class="admin-card" aria-labelledby="admin-orders-title">
+      <div class="admin-card-head">
+        <h3 id="admin-orders-title">Pedidos recentes</h3>
+        <button class="btn btn-ghost btn-small" type="button" id="refresh-orders">Atualizar pedidos</button>
+      </div>
+      <p class="form-error" id="orders-error" role="alert" hidden></p>
+      <div id="admin-order-list" class="admin-product-list"></div>
     </section>
 
     <section class="admin-card" id="editor-card" hidden>

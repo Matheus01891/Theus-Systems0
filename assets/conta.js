@@ -33,6 +33,7 @@
         $("#history-loading").hidden = true;
         if (!result.ok) throw new Error(result.body.error || "history");
         var orders = result.body.orders || [];
+        renderLicenses(result.body.licenses || []);
         $("#history-empty").hidden = orders.length > 0;
         var list = $("#history-list"); list.textContent = "";
         orders.forEach(function (o) {
@@ -68,6 +69,33 @@
         e.textContent = "Não foi possível carregar seu histórico agora. Atualize a página para tentar de novo.";
         e.hidden = false;
       });
+  }
+
+  var LICENSE_LABELS = { active: "Licença ativa", expired: "Licença vencida", suspended: "Licença suspensa" };
+  function renderLicenses(licenses) {
+    var section = $("#licenses-section"), list = $("#licenses-list");
+    if (!section || !list) return;
+    section.hidden = !licenses.length;
+    list.textContent = "";
+    licenses.forEach(function (lic) {
+      var li = document.createElement("li"); li.className = "history-item";
+      var head = document.createElement("div"); head.className = "history-head";
+      var title = document.createElement("strong"); title.textContent = "Bot de Ticket";
+      var badge = document.createElement("span"); badge.className = "history-badge";
+      badge.textContent = LICENSE_LABELS[lic.status] || lic.status || "Licença";
+      head.append(title, badge); li.appendChild(head);
+      var meta = document.createElement("p"); meta.className = "history-meta";
+      meta.textContent = "Servidor (guild): " + lic.guild_id +
+        (lic.expires_at ? " • Vence em " + fmtDate(lic.expires_at) : "");
+      li.appendChild(meta);
+      var foot = document.createElement("div"); foot.className = "history-foot";
+      var note = document.createElement("span"); note.textContent = "Renovação por ticket";
+      var link = document.createElement("a");
+      link.href = "https://discord.gg/EgS3J8KBX3"; link.target = "_blank"; link.rel = "noopener noreferrer";
+      link.textContent = "Renovar no Discord";
+      foot.append(note, link); li.appendChild(foot);
+      list.appendChild(li);
+    });
   }
 
   function showLogged(user) {
