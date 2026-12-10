@@ -185,6 +185,9 @@
   function clientTicketSummary(customer, code) {
     var lines = ["Olá! Vim pelo site da Theus Systems e quero abrir um pedido por ticket."];
     if (code) lines.push("Código do pedido: " + code);
+    if (ticketRequest && ticketRequest.ticket_type) {
+      lines.push("Tipo de ticket: " + (ticketRequest.ticket_type === "suporte" ? "Suporte" : "Compra"));
+    }
     if (ticketRequest && ticketRequest.subject) lines.push("Assunto: " + ticketRequest.subject);
     var detailed = ticketItemsDetailed();
     if (detailed.length) {
@@ -228,6 +231,10 @@
       ? "A licença do bot é por servidor. Clique com o botão direito no ícone do servidor e escolha “Copiar ID do servidor”."
       : "Clique com o botão direito no ícone do servidor e escolha “Copiar ID do servidor”.";
     var form = $("#ticket-form");
+    if (form.elements.ticket_type) {
+      form.elements.ticket_type.value = request.ticket_type === "suporte" ? "suporte" : "compra";
+    }
+    if (request.note) form.elements.note.value = request.note;
     form.elements.guild_id.required = needsGuild;
     // Pré-preenche: conta logada primeiro, depois o checkout do carrinho.
     var checkout = $("#checkout-form");
@@ -266,8 +273,12 @@
     } else {
       codeEl.hidden = true;
     }
+    var isSupport = ticketRequest && ticketRequest.ticket_type === "suporte";
+    $("#ticket-success-title").textContent = isSupport
+      ? "Quase lá: ticket de suporte no Discord"
+      : "Quase lá: ticket de compra no Discord";
     $("#ticket-success-text").textContent = registered
-      ? "Seu pedido foi registrado na loja. Agora abra o Discord, crie o ticket e cole o resumo abaixo."
+      ? "Seu pedido foi registrado e entrou na fila: com o bot da loja online no Discord, o ticket abre sozinho já com esse resumo escrito. Se preferir não esperar, abra o Discord e cole o resumo no canal de tickets."
       : "Não conseguimos registrar o pedido no site agora, mas está tudo certo: abra o Discord, crie o ticket e cole o resumo abaixo que a loja te atende do mesmo jeito.";
     $("#ticket-copy-status").textContent = "";
     copyText(summary).then(function (copied) {
@@ -313,8 +324,10 @@
     var button = $("#ticket-submit");
     button.disabled = true;
     button.textContent = "Enviando…";
+    if (form.elements.ticket_type) ticketRequest.ticket_type = form.elements.ticket_type.value;
     var payload = {
       kind: ticketRequest.kind,
+      ticket_type: ticketRequest.ticket_type || "compra",
       subject: ticketRequest.subject || "",
       items: ticketRequest.items.map(function (i) { return { product_id: i.id, quantity: i.quantity }; }),
       customer: customer
@@ -351,6 +364,7 @@
   function ticketForProduct(p) {
     openTicketModal({
       kind: "product",
+      ticket_type: "compra",
       items: [{ id: p.id, quantity: 1 }],
       subject: "",
       context: "Pedido: " + p.name + ". Preencha seus dados para a loja te atender no ticket."
@@ -359,6 +373,7 @@
   function ticketForCart() {
     openTicketModal({
       kind: "cart",
+      ticket_type: "compra",
       items: cart.map(function (i) { return { id: i.id, quantity: i.quantity }; }),
       subject: "",
       context: cart.length
@@ -369,6 +384,7 @@
   function ticketForInterest(subject) {
     openTicketModal({
       kind: "interest",
+      ticket_type: "compra",
       items: [],
       subject: subject,
       context: "Interesse: " + subject + ". Ainda está em breve e sem venda — preencha seus dados para registrar o interesse."
@@ -377,11 +393,26 @@
   function ticketGeneral() {
     openTicketModal({
       kind: "general",
+      ticket_type: "suporte",
       items: [],
       subject: "Atendimento pelo site",
-      context: "Preencha seus dados para a loja te atender no ticket."
+      context: "Preencha seus dados para a loja te atender no ticket de suporte."
     });
   }
+
+  // Assistente de dúvidas: abre o formulário já como suporte, com a
+  // dúvida da pessoa pré-preenchida na observação.
+  function openSupportTicket(question) {
+    openTicketModal({
+      kind: "general",
+      ticket_type: "suporte",
+      items: [],
+      subject: "Suporte pelo assistente do site",
+      note: question ? "Minha dúvida: " + String(question).slice(0, 400) : "",
+      context: "Ticket de suporte: preencha seus dados para a loja te atender no Discord."
+    });
+  }
+  window.TheusStore = { openSupportTicket: openSupportTicket };
 
   /* ---------- catálogo ---------- */
   function visibleProducts() {

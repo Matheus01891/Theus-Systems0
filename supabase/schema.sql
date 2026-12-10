@@ -118,6 +118,18 @@ alter table public.orders
 alter table public.orders
   add column if not exists source text not null default 'checkout';
 
+-- Fila site -> bot do Discord: tipo do ticket e canal criado pelo bot.
+alter table public.orders
+  add column if not exists ticket_type text not null default 'compra'
+    check (ticket_type in ('compra', 'suporte'));
+alter table public.orders
+  add column if not exists discord_channel_id text;
+alter table public.orders
+  add column if not exists ticket_status text
+    check (ticket_status in ('awaiting_bot', 'open', 'closed'));
+alter table public.orders
+  add column if not exists ticket_opened_at timestamptz;
+
 -- ----------------------------------------------------------------- índices
 create index if not exists idx_products_active_sort
   on public.products (is_active, sort_order);
@@ -139,6 +151,9 @@ create index if not exists idx_customer_sessions_expires
   on public.customer_sessions (expires_at);
 create index if not exists idx_orders_customer
   on public.orders (customer_id);
+create index if not exists idx_orders_ticket_queue
+  on public.orders (ticket_status, created_at)
+  where ticket_status = 'awaiting_bot';
 
 -- ------------------------------------------------------------- updated_at
 create or replace function public.set_updated_at()

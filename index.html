@@ -398,6 +398,12 @@
       <p class="form-hint" id="ticket-context">Assim a loja já sabe quem é você e o que quer quando abrir o ticket no Discord. Nenhum valor é cobrado nesta etapa.</p>
       <p class="form-hint" id="ticket-account-hint">Já tem conta? <a href="conta.html">Entre</a> para preencher nome e e-mail automaticamente — mas não é obrigatório.</p>
       <form id="ticket-form" novalidate>
+        <label>Tipo de ticket
+          <select name="ticket_type">
+            <option value="compra">Compra</option>
+            <option value="suporte">Suporte</option>
+          </select>
+        </label>
         <label>Seu nome
           <input name="name" type="text" autocomplete="name" required minlength="2" placeholder="Seu nome">
         </label>
@@ -423,7 +429,7 @@
     <div id="ticket-success-step" hidden>
       <p class="eyebrow">Pedido registrado</p>
       <h2 id="ticket-success-title">Quase lá: abra o ticket no Discord</h2>
-      <p class="form-hint" id="ticket-success-text">Seu pedido foi registrado. Agora abra o Discord, crie o ticket e cole o resumo abaixo.</p>
+      <p class="form-hint" id="ticket-success-text">Seu pedido foi registrado e entrou na fila: com o bot da loja online no Discord, o ticket abre sozinho com esse resumo. Se preferir não esperar, abra o Discord e cole o resumo no canal de tickets.</p>
       <p class="order-code" id="ticket-order-code" hidden></p>
       <label class="summary-label">Resumo do pedido
         <textarea id="ticket-summary" rows="9" readonly></textarea>
@@ -438,8 +444,28 @@
   </div>
 </div>
 
+<!-- ASSISTENTE DE DÚVIDAS -->
+<div id="assistant">
+  <button id="assistant-toggle" type="button" aria-expanded="false" aria-controls="assistant-panel" aria-label="Abrir assistente de dúvidas">
+    <span aria-hidden="true">?</span> Dúvidas
+  </button>
+  <section id="assistant-panel" aria-label="Assistente de dúvidas da Theus Systems" hidden>
+    <div class="assistant-head">
+      <strong>Assistente Theus Systems</strong>
+      <span>Tira dúvidas da loja; se não resolver, abre ticket de suporte.</span>
+    </div>
+    <div id="assistant-messages" role="log" aria-live="polite"></div>
+    <div id="assistant-quick"></div>
+    <form id="assistant-form">
+      <input id="assistant-input" type="text" autocomplete="off" maxlength="300" placeholder="Escreva sua dúvida…" aria-label="Escreva sua dúvida">
+      <button class="btn btn-primary" type="submit">Enviar</button>
+    </form>
+  </section>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="assets/app.js" defer></script>
+<script src="assets/assistant.js" defer></script>
 </body>
 </html>

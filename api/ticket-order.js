@@ -56,7 +56,7 @@ export default async function handler(req, res) {
   }
   const validation = validateTicketInput(body);
   if (!validation.ok) return sendError(res, 400, validation.error, 'invalid_input');
-  const { kind, subject, items, customer } = validation.value;
+  const { kind, ticket_type: ticketType, subject, items, customer } = validation.value;
 
   let orderItems = [];
   if (items.length) {
@@ -127,14 +127,26 @@ export default async function handler(req, res) {
     ticket_note: customer.note || null,
     source: 'ticket',
   };
+  // Fila para o bot abrir o canal no Discord (migração ticket-bot). Se ela
+  // ainda não foi aplicada, tenta sem as colunas novas, depois só as
+  // antigas — o pedido nunca fica sem registro por causa disso.
+  const queuedOrder = {
+    ...extendedOrder,
+    ticket_type: ticketType,
+    ticket_status: 'awaiting_bot',
+  };
 
   try {
-    await insertOrder(config, extendedOrder);
+    await insertOrder(config, queuedOrder);
   } catch {
     try {
-      await insertOrder(config, baseOrder);
+      await insertOrder(config, extendedOrder);
     } catch {
-      return sendError(res, 502, 'Não foi possível registrar o pedido agora.', 'order_create_failed');
+      try {
+        await insertOrder(config, baseOrder);
+      } catch {
+        return sendError(res, 502, 'Não foi possível registrar o pedido agora.', 'order_create_failed');
+      }
     }
   }
 
@@ -161,6 +173,7 @@ export default async function handler(req, res) {
   const summary = buildTicketSummary({
     code,
     kind,
+    ticketType,
     subject,
     items: orderItems.map((item) => ({
       product_name: item.product_name,
@@ -176,6 +189,8 @@ export default async function handler(req, res) {
     order_id: orderId,
     order_code: code,
     status: 'pending',
+    ticket_type: ticketType,
+    ticket_status: 'awaiting_bot',
     total_cents: totalCents,
     currency: 'BRL',
     summary,
