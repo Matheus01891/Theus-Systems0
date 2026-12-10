@@ -15,7 +15,64 @@
     $("#panel-register").hidden = isLogin;
   }
 
+  var currentUser = null;
+  var TICKET_LABELS = { awaiting_bot: "Aguardando abertura do ticket", open: "Ticket aberto no Discord", closed: "Ticket fechado" };
+  var ORDER_LABELS = { pending: "Aguardando atendimento/pagamento", approved: "Aprovado", in_process: "Em processamento", rejected: "Pagamento recusado", cancelled: "Cancelado", refunded: "Reembolsado", charged_back: "Contestado" };
+  function money(cents) {
+    if (cents == null) return "sob consulta";
+    return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+  function fmtDate(v) {
+    var d = v ? new Date(v) : null;
+    return d && !isNaN(d.getTime()) ? d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+  }
+  function loadHistory() {
+    fetch("/api/auth?action=orders", { headers: { Accept: "application/json" } })
+      .then(function (res) { return res.json().catch(function(){return{};}).then(function(b){return{ok:res.ok,body:b};}); })
+      .then(function (result) {
+        $("#history-loading").hidden = true;
+        if (!result.ok) throw new Error(result.body.error || "history");
+        var orders = result.body.orders || [];
+        $("#history-empty").hidden = orders.length > 0;
+        var list = $("#history-list"); list.textContent = "";
+        orders.forEach(function (o) {
+          var li = document.createElement("li"); li.className = "history-item";
+          var head = document.createElement("div"); head.className = "history-head";
+          var code = document.createElement("strong"); code.textContent = o.order_code;
+          var badge = document.createElement("span"); badge.className = "history-badge";
+          badge.textContent = TICKET_LABELS[o.ticket_status] || ORDER_LABELS[o.status] || o.status || "Registrado";
+          head.append(code, badge); li.appendChild(head);
+          var meta = document.createElement("p"); meta.className = "history-meta";
+          meta.textContent = [
+            o.ticket_type === "suporte" ? "Suporte" : o.ticket_type === "compra" ? "Compra" : "",
+            ORDER_LABELS[o.status] || o.status || "",
+            fmtDate(o.created_at)
+          ].filter(Boolean).join(" • ");
+          li.appendChild(meta);
+          if (o.items && o.items.length) {
+            var items = document.createElement("p"); items.className = "history-items";
+            items.textContent = o.items.map(function(i){ return i.product_name + " x" + i.quantity; }).join(", ");
+            li.appendChild(items);
+          }
+          var foot = document.createElement("div"); foot.className = "history-foot";
+          var total = document.createElement("span"); total.textContent = "Total: " + money(o.total_cents);
+          var link = document.createElement("a"); link.href = "acompanhar.html?codigo=" + encodeURIComponent(o.order_code);
+          link.textContent = "Acompanhar";
+          foot.append(total, link); li.appendChild(foot);
+          list.appendChild(li);
+        });
+      })
+      .catch(function () {
+        $("#history-loading").hidden = true;
+        var e = $("#history-error");
+        e.textContent = "Não foi possível carregar seu histórico agora. Atualize a página para tentar de novo.";
+        e.hidden = false;
+      });
+  }
+
   function showLogged(user) {
+    currentUser = user;
+    document.querySelector(".account-card").classList.add("is-logged");
     $("#account-loading").hidden = true;
     $("#account-forms").hidden = true;
     $("#account-logged").hidden = false;
@@ -23,9 +80,12 @@
     $("#account-welcome").textContent = "Você está conectado" + (first ? ", " + first : "") + ".";
     $("#account-email").textContent = "Conta: " + (user.email || "") +
       ". Ao pedir por ticket na loja, seu nome e e-mail já vêm preenchidos.";
+    loadHistory();
   }
 
   function showForms() {
+    currentUser = null;
+    document.querySelector(".account-card").classList.remove("is-logged");
     $("#account-loading").hidden = true;
     $("#account-logged").hidden = true;
     $("#account-forms").hidden = false;
@@ -120,6 +180,29 @@
     });
     $("#panel-login").addEventListener("submit", submitLogin);
     $("#panel-register").addEventListener("submit", submitRegister);
+    $("#account-track-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var code = ev.target.elements.code.value.trim();
+      var err = $("#account-track-error"), out = $("#account-track-result"), btn = $("#account-track-submit");
+      err.hidden = true; out.hidden = true;
+      if (!/^(TS-)?[0-9A-Fa-f]{6}$/.test(code)) {
+        err.textContent = "Código inválido. Ele tem o formato TS-ABC123."; err.hidden = false; return;
+      }
+      btn.disabled = true; btn.textContent = "Consultando…";
+      fetch("/api/order-status", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code, email: currentUser ? currentUser.email : "" }) })
+        .then(function(res){ return res.json().catch(function(){return{};}).then(function(b){return{ok:res.ok,body:b};}); })
+        .then(function(result){
+          if (result.ok && result.body.order_code) {
+            out.textContent = result.body.order_code + ": " +
+              (TICKET_LABELS[result.body.ticket_status] || ORDER_LABELS[result.body.status] || "Pedido registrado") + ".";
+            out.hidden = false;
+          } else {
+            err.textContent = result.body.error || "Pedido não encontrado para esta conta."; err.hidden = false;
+          }
+        }).catch(function(){ err.textContent = "Falha de conexão. Tente de novo."; err.hidden = false; })
+        .then(function(){ btn.disabled = false; btn.textContent = "Consultar"; });
+    });
     $("#account-logout").addEventListener("click", function () {
       postAuth("logout", {}).then(showForms).catch(showForms);
     });

@@ -107,3 +107,18 @@ test('POST /api/order-status sem Supabase configurado responde 503', async () =>
     }
   }
 });
+
+import { publicAccountHistory } from '../lib/ticket.js';
+test('histórico da conta agrupa itens por pedido sem dados pessoais', () => {
+  const orders = [
+    { id: 'aaaaaa11-2222-3333-4444-555555555555', status: 'pending', ticket_type: 'compra', ticket_status: 'open', total_cents: 1290, customer_email: 'x@exemplo.com', discord_user_id: '123' },
+    { id: 'bbbbbb11-2222-3333-4444-555555555555', status: 'pending', ticket_type: 'suporte', ticket_status: 'closed', total_cents: 0 },
+  ];
+  const items = [{ order_id: orders[0].id, product_name: 'Bot', quantity: 1, unit_price_cents: 1290, subtotal_cents: 1290 }];
+  const history = publicAccountHistory(orders, items);
+  assert.equal(history.length, 2);
+  assert.equal(history[0].items[0].product_name, 'Bot');
+  assert.deepEqual(history[1].items, []);
+  assert.equal('customer_email' in history[0], false);
+  assert.equal('discord_user_id' in history[0], false);
+});

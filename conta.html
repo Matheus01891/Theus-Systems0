@@ -25,7 +25,7 @@
 
 <main class="section-shell account-shell">
   <section class="account-card" aria-labelledby="account-title">
-    <img class="brand-mark account-mark" src="assets/logo-mark.svg" alt="" width="56" height="56">
+    <a href="index.html" aria-label="Theus Systems — voltar para a página inicial"><img class="brand-mark account-mark" src="assets/logo-mark.svg" alt="" width="56" height="56"></a>
     <h1 id="account-title">Minha conta</h1>
     <p class="form-hint">Com conta, seu nome e e-mail já vêm preenchidos ao pedir por ticket. Pedir sem conta também funciona: é só preencher os dados no formulário do pedido.</p>
 
@@ -36,8 +36,35 @@
     <div id="account-logged" hidden>
       <p class="admin-success" id="account-welcome" role="status"></p>
       <p class="form-hint" id="account-email"></p>
+      <nav class="account-shortcuts" aria-label="Atalhos da conta">
+        <a class="account-shortcut" href="index.html#catalogo"><strong>Ver produtos</strong><span>Catálogo da loja</span></a>
+        <a class="account-shortcut" href="acompanhar.html"><strong>Acompanhar pedido</strong><span>Consultar pelo código</span></a>
+        <a class="account-shortcut" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer"><strong>Discord / suporte</strong><span>Falar com a loja</span></a>
+      </nav>
+      <section class="account-history" aria-labelledby="history-title">
+        <h2 id="history-title">Meus pedidos e tickets</h2>
+        <p class="form-hint" id="history-loading" role="status">Carregando seu histórico…</p>
+        <div class="account-empty" id="history-empty" hidden>
+          <strong>Nenhum pedido por aqui ainda.</strong>
+          <p>Quando você pedir por ticket estando conectado, o pedido aparece aqui com o status.</p>
+          <a class="btn btn-primary btn-small" href="index.html#catalogo">Ver produtos</a>
+        </div>
+        <p class="form-error" id="history-error" role="alert" hidden></p>
+        <ul class="history-list" id="history-list"></ul>
+      </section>
+      <section class="account-track" aria-labelledby="track-title">
+        <h2 id="track-title">Consulta rápida</h2>
+        <p class="form-hint">Tem um código de pedido? Consulte o status sem sair da conta.</p>
+        <form id="account-track-form" novalidate>
+          <label>Código do pedido
+            <input name="code" type="text" autocomplete="off" placeholder="TS-ABC123" required>
+          </label>
+          <button class="btn btn-primary" type="submit" id="account-track-submit">Consultar</button>
+        </form>
+        <p class="form-error" id="account-track-error" role="alert" hidden></p>
+        <p class="account-track-result" id="account-track-result" role="status" hidden></p>
+      </section>
       <div class="modal-actions">
-        <a class="btn btn-primary" href="index.html#catalogo">Ver produtos</a>
         <button class="btn btn-ghost" type="button" id="account-logout">Sair da conta</button>
       </div>
     </div>
@@ -95,6 +122,7 @@
   <p class="footer-note section-shell">© <span id="year"></span> Theus Systems.</p>
 </footer>
 
+<script src="assets/nav.js" defer></script>
 <script src="assets/conta.js" defer></script>
 </body>
 </html>
