@@ -1,5 +1,6 @@
 // Contas de cliente.
 // GET  /api/auth?action=me        -> { authenticated, user|null }
+// GET  /api/auth?action=orders    -> histórico da conta logada (sessão)
 // POST /api/auth?action=register  { name, email, password } -> cria conta + sessão
 // POST /api/auth?action=login     { email, password }       -> sessão
 // POST /api/auth?action=logout    -> encerra a sessão
@@ -19,8 +20,9 @@ import {
 import {
   SupabaseError, deleteCustomerSessionByTokenHash, getCustomerByEmail,
   getCustomerById, getCustomerSessionByTokenHash, insertCustomer,
-  insertCustomerSession,
+  insertCustomerSession, listOrderItemsForOrders, listOrdersByCustomer,
 } from '../lib/supabase.js';
+import { publicAccountHistory } from '../lib/ticket.js';
 
 const ACCOUNTS_NOT_READY =
   'As contas ainda estão sendo ativadas na loja. Tente de novo em breve — ' +
@@ -62,6 +64,17 @@ export default async function handler(req, res) {
   const action = String(getQuery(req).action || (req.method === 'GET' ? 'me' : '')).toLowerCase();
 
   if (req.method === 'GET') {
+    if (action === 'orders') {
+      try {
+        const customer = await currentCustomer(config, req);
+        if (!customer) return sendError(res, 401, 'Entre na sua conta para ver seu histórico.', 'unauthorized');
+        const orders = await listOrdersByCustomer(config, customer.id);
+        const items = await listOrderItemsForOrders(config, orders.map((o) => o.id));
+        return sendJson(res, 200, { orders: publicAccountHistory(orders, items) });
+      } catch {
+        return sendError(res, 502, 'Não foi possível carregar seu histórico agora.', 'history_unavailable');
+      }
+    }
     if (action !== 'me') return sendError(res, 400, 'Ação inválida.', 'invalid_action');
     // Sem login (ou contas ainda não ativadas): responde "não logado",
     // nunca erro — o cabeçalho do site depende disso.

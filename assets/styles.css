@@ -611,3 +611,24 @@ body{background:#edf0fa;background-image:linear-gradient(rgba(70,100,180,.055) 1
 .tracking-details dt{font-weight:800;color:var(--muted)}
 .tracking-details dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
 @media (max-width:520px){.tracking-details{grid-template-columns:1fr;gap:2px 0}.tracking-details dd{margin-bottom:8px}}
+.account-card.is-logged{width:min(760px,100%)}
+.account-shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.account-shortcut{display:grid;gap:2px;padding:14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,#fbfcff,#eef4ff);color:var(--ink);text-decoration:none}
+.account-shortcut span{font-size:13px;color:var(--muted)}
+.account-shortcut:hover{border-color:var(--blue-2)}
+.account-history,.account-track{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+.account-history h2,.account-track h2{font-size:20px;margin:0 0 10px}
+.account-empty{border:1px dashed var(--line);border-radius:16px;padding:18px;background:#fbfcff}
+.history-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.history-item{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fbfcff}
+.history-head,.history-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.history-badge{font-size:12px;font-weight:800;color:var(--blue);background:#e8f0ff;border-radius:99px;padding:4px 10px}
+.history-meta{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.history-items{margin:6px 0 0;color:var(--ink)}
+.history-foot{margin-top:10px;font-weight:800}
+.history-foot a{color:var(--blue)}
+#account-track-form{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.account-track-result{font-weight:800;color:var(--ink);background:#eef4ff;border:1px solid var(--line);border-radius:13px;padding:12px 14px}
+.back-to-top{position:fixed;left:18px;bottom:18px;z-index:140;width:48px;height:48px;border:0;border-radius:50%;background:linear-gradient(135deg,var(--ink),var(--blue));color:#fff;font-size:22px;font-weight:900;box-shadow:0 14px 32px rgba(7,22,51,.35);cursor:pointer}
+.back-to-top[hidden]{display:none}
+@media (max-width:560px){.account-shortcuts{grid-template-columns:1fr}#account-track-form{grid-template-columns:1fr}.back-to-top{left:12px;bottom:12px}}
