@@ -547,3 +547,37 @@ body{background:#edf0fa;background-image:linear-gradient(rgba(70,100,180,.055) 1
   .feature-grid,.activation-steps,.admin-grid{grid-template-columns:1fr}
   .bot-detail,.admin-card{padding:24px 20px}
 }
+
+/* ===== Pedido por ticket + conta do cliente ===== */
+.account-link{white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.ticket-modal{max-width:560px}
+.ticket-modal h2{margin:4px 44px 8px 0}
+#ticket-form label,.summary-label{display:block;font-weight:700;font-size:14px;margin:14px 0 0}
+#ticket-form input,#ticket-form textarea,#ticket-summary{width:100%;margin-top:7px;border:1px solid var(--line);border-radius:13px;padding:13px 14px;background:#fbfcff;color:var(--ink);outline:none;font:inherit;resize:vertical}
+#ticket-form input:focus,#ticket-form textarea:focus,#ticket-summary:focus{border-color:var(--blue-2);box-shadow:0 0 0 4px rgba(47,123,255,.15);background:#fff}
+#ticket-form input.is-invalid{border-color:var(--danger);box-shadow:0 0 0 4px rgba(194,39,39,.12)}
+#ticket-form label small{display:block;color:var(--muted);font-weight:500;margin-top:6px;line-height:1.45}
+#ticket-submit{margin-top:18px}
+.order-code{display:inline-block;background:var(--blue-soft);color:var(--blue);border-radius:12px;padding:10px 16px;font-weight:850;font-size:16px;margin:4px 0 6px}
+.ticket-actions{margin:14px 0 12px}
+.ticket-actions .btn{flex:1}
+.account-shell{padding-top:48px;padding-bottom:64px;display:grid;justify-items:center}
+.account-card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:34px;box-shadow:var(--shadow-sm);width:min(520px,100%)}
+.account-mark{width:56px;height:56px;border-radius:15px;margin-bottom:16px}
+.account-card h1{font-size:30px;margin:0 0 8px;letter-spacing:-.02em}
+.account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:15px;padding:6px;margin:20px 0 8px}
+.account-tabs button{border:0;background:transparent;border-radius:11px;padding:12px;font-weight:800;color:var(--muted);font-size:15px}
+.account-tabs button.is-active{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
+#panel-login label,#panel-register label{display:block;font-weight:700;font-size:14px;margin:14px 0 0}
+#panel-login input,#panel-register input{width:100%;margin-top:7px;border:1px solid var(--line);border-radius:13px;padding:13px 14px;background:#fbfcff;color:var(--ink);outline:none;font:inherit}
+#panel-login input:focus,#panel-register input:focus{border-color:var(--blue-2);box-shadow:0 0 0 4px rgba(47,123,255,.15);background:#fff}
+#panel-login label small,#panel-register label small{display:block;color:var(--muted);font-weight:500;margin-top:6px}
+#login-submit,#register-submit{margin-top:18px}
+.link-button{background:none;border:0;padding:0;color:var(--blue);font-weight:800;font-size:inherit}
+#account-logged .modal-actions{margin-top:18px}
+@media(max-width:640px){
+  .header-actions .btn-discord{display:none}
+  .account-link{max-width:118px;padding:9px 12px}
+  .account-card{padding:26px 20px}
+  .ticket-actions{flex-direction:column}
+}

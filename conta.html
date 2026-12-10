@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minha conta — Theus Systems</title>
+<meta name="description" content="Entre ou crie sua conta na Theus Systems para agilizar seus pedidos por ticket.">
+<meta name="theme-color" content="#0b5cff">
+<link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Theus Systems — voltar para a loja">
+    <img class="brand-mark" src="assets/logo-mark.svg" alt="" width="44" height="44">
+    <span class="brand-text">THEUS<em>SYSTEMS</em></span>
+  </a>
+  <div class="header-actions">
+    <a class="btn btn-discord" href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Discord</a>
+    <a class="btn btn-ghost btn-small" href="index.html">Ver a loja</a>
+  </div>
+</header>
+
+<main class="section-shell account-shell">
+  <section class="account-card" aria-labelledby="account-title">
+    <img class="brand-mark account-mark" src="assets/logo-mark.svg" alt="" width="56" height="56">
+    <h1 id="account-title">Minha conta</h1>
+    <p class="form-hint">Com conta, seu nome e e-mail já vêm preenchidos ao pedir por ticket. Pedir sem conta também funciona: é só preencher os dados no formulário do pedido.</p>
+
+    <div id="account-loading">
+      <p class="form-hint" role="status">Verificando se você já está conectado…</p>
+    </div>
+
+    <div id="account-logged" hidden>
+      <p class="admin-success" id="account-welcome" role="status"></p>
+      <p class="form-hint" id="account-email"></p>
+      <div class="modal-actions">
+        <a class="btn btn-primary" href="index.html#catalogo">Ver produtos</a>
+        <button class="btn btn-ghost" type="button" id="account-logout">Sair da conta</button>
+      </div>
+    </div>
+
+    <div id="account-forms" hidden>
+      <div class="account-tabs" role="tablist" aria-label="Entrar ou cadastrar">
+        <button type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="panel-login">Entrar</button>
+        <button type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="panel-register">Cadastrar</button>
+      </div>
+
+      <form id="panel-login" role="tabpanel" aria-labelledby="tab-login" novalidate>
+        <label>E-mail
+          <input name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com">
+        </label>
+        <label>Senha
+          <input name="password" type="password" autocomplete="current-password" required placeholder="Sua senha">
+        </label>
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+        <button class="btn btn-primary btn-block btn-large" type="submit" id="login-submit">Entrar</button>
+        <p class="form-hint center">Ainda não tem conta? <button class="link-button" type="button" data-goto-tab="register">Cadastre-se</button></p>
+      </form>
+
+      <form id="panel-register" role="tabpanel" aria-labelledby="tab-register" novalidate hidden>
+        <label>Nome
+          <input name="name" type="text" autocomplete="name" required minlength="2" placeholder="Seu nome">
+        </label>
+        <label>E-mail
+          <input name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com">
+        </label>
+        <label>Senha
+          <input name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Pelo menos 8 caracteres">
+          <small>Use uma senha que você não usa em outros lugares.</small>
+        </label>
+        <p class="form-error" id="register-error" role="alert" hidden></p>
+        <button class="btn btn-primary btn-block btn-large" type="submit" id="register-submit">Criar conta</button>
+        <p class="form-hint center">Já tem conta? <button class="link-button" type="button" data-goto-tab="login">Entre</button></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner section-shell">
+    <div>
+      <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo-mark.svg" alt="" width="44" height="44"><span class="brand-text">THEUS<em>SYSTEMS</em></span></a>
+      <p>Sistemas digitais para Discord e FiveM, com compra pelo site ou por ticket.</p>
+    </div>
+    <nav aria-label="Links do rodapé">
+      <a href="index.html#catalogo">Catálogo</a>
+      <a href="termos.html">Termos de uso</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a href="https://discord.gg/EgS3J8KBX3" target="_blank" rel="noopener noreferrer">Discord</a>
+    </nav>
+  </div>
+  <p class="footer-note section-shell">© <span id="year"></span> Theus Systems.</p>
+</footer>
+
+<script src="assets/conta.js" defer></script>
+</body>
+</html>
